@@ -27,17 +27,17 @@
  * TOTAL = base − IRPF + IVA.
  */
 
-var SHEET_CLIENTS = 'Clients';
+var SHEET_CLIENTS = 'Clientes';
 var SHEET_LEADS = 'Leads';
-var SHEET_HORAS = 'Control hores';
-var COL_NOM_ = 'Nom / Raó Social';   // única columna de nombre en Clients y Leads
-var SHEET_PRODUCTOS = 'Productes';
-var SHEET_PRESUPUESTOS = 'Pressupostos';
-var SHEET_FACTURAS = 'Factures';
-var SHEET_LINIES = 'Linies';
+var SHEET_HORAS = 'Control de horas';
+var COL_NOM_ = 'Nombre / Razón social';   // única columna de nombre en Clientes y Leads
+var SHEET_PRODUCTOS = 'Productos';
+var SHEET_PRESUPUESTOS = 'Presupuestos';
+var SHEET_FACTURAS = 'Facturas';
+var SHEET_LINIES = 'Líneas';
 var SHEET_IVA = 'IVA';
 var SHEET_IRPF = 'IRPF';
-var SHEET_CONFIG = 'Config';
+var SHEET_CONFIG = 'Configuración';
 var SHEET_EMPRESA = 'Empresa';
 var CARPETA_PDF = 'Gestiona tu negocio - Documentos';
 var TZ_ = 'Europe/Madrid';
@@ -192,39 +192,99 @@ function onOpen() {
 
 /** Pestañas y columnas que usa la app. Se crean solas en una hoja vacía. */
 var ESQUEMA_ = [
-  [SHEET_EMPRESA, ['Camp', 'Valor']],
-  [SHEET_CLIENTS, ['ID Client', COL_NOM_, 'NIF', 'Adreça', 'C.P.', 'Municipi', 'Provincia', 'Telf.', 'Email', 'Persona contacte', '% IRPF', 'Notas']],
-  [SHEET_LEADS, ['ID Lead', COL_NOM_, 'Procedencia', 'Adreça', 'C.P.', 'Municipi', 'Provincia', 'NIF', 'Telf.', 'Email', 'Persona contacte', 'Servei', 'Estat', 'Notas', 'ID Client generat']],
-  [SHEET_PRODUCTOS, ['ID Producte', 'Servei_Producte', 'Servei', 'Preu_Unitari', 'Tipus', 'IVA_Actual']],
-  [SHEET_PRESUPUESTOS, ['Any', 'ID_Pressupost', 'Data', 'ID Client', 'Client', 'Base_Imposable', 'IVA', '% IRPF', 'IRPF', 'TOTAL', 'Estat', 'Enviada', 'Comentaris', 'Factures']],
-  [SHEET_FACTURAS, ['Any', 'ID_Factura', 'Data', 'Data Vencimient', 'Tipus', 'Origen', 'ID_Pressupost', 'ID_Factura_rectificada', 'Motiu', 'ID Client', 'Client', 'NIF client', 'Adreça client',
-    'Base_Imposable', 'IVA', '% IRPF', 'IRPF', 'TOTAL', 'Enviada', 'Estat', 'Comentaris', 'URL PDF', 'Emissor', 'NIF emissor', 'Adreça emissor', 'IBAN emissor', 'Bizum emissor']],
-  [SHEET_LINIES, ['ID_Document', 'Tipus', 'ID Producte', 'Descripcio', 'Quantitat', 'Preu_Unitari', 'Dte_pct', 'IVA_pct', 'Import']],
-  [SHEET_HORAS, ['ID Hores', 'Data', 'ID Client', 'Nom complet', 'Hores', 'ID Producte', 'Servei_Producte', 'Notas']],
-  [SHEET_IVA, ['ID_Factura', 'Data', 'Trimestre', '% IVA', 'Import IVA']],
-  [SHEET_IRPF, ['ID_Factura', 'Data', 'Trimestre', '% IRPF', 'Import IRPF']],
-  [SHEET_CONFIG, ['Tipus IVA', '% IRPF', 'Estat lead', 'Procedencia', 'Estat pressupost', 'Estat factura']]
+  [SHEET_EMPRESA, ['Campo', 'Valor']],
+  [SHEET_CLIENTS, ['ID Cliente', COL_NOM_, 'NIF', 'Dirección', 'C.P.', 'Municipio', 'Provincia', 'Teléfono', 'Email', 'Persona de contacto', '% IRPF', 'Notas']],
+  [SHEET_LEADS, ['ID Lead', COL_NOM_, 'Procedencia', 'Dirección', 'C.P.', 'Municipio', 'Provincia', 'NIF', 'Teléfono', 'Email', 'Persona de contacto', 'Servicio', 'Estado', 'Notas', 'ID Cliente generado']],
+  [SHEET_PRODUCTOS, ['ID Producto', 'Servicio_Producto', 'Servicio', 'Precio_Unitario', 'Tipo', 'IVA_Actual']],
+  [SHEET_PRESUPUESTOS, ['Año', 'ID_Presupuesto', 'Fecha', 'ID Cliente', 'Cliente', 'Base_Imponible', 'IVA', '% IRPF', 'IRPF', 'TOTAL', 'Estado', 'Enviada', 'Comentarios', 'Facturas']],
+  [SHEET_FACTURAS, ['Año', 'ID_Factura', 'Fecha', 'Fecha vencimiento', 'Tipo', 'Origen', 'ID_Presupuesto', 'ID_Factura_rectificada', 'Motivo', 'ID Cliente', 'Cliente', 'NIF cliente', 'Dirección cliente',
+    'Base_Imponible', 'IVA', '% IRPF', 'IRPF', 'TOTAL', 'Enviada', 'Estado', 'Comentarios', 'URL PDF', 'Emisor', 'NIF emisor', 'Dirección emisor', 'IBAN emisor', 'Bizum emisor']],
+  [SHEET_LINIES, ['ID_Documento', 'Tipo', 'ID Producto', 'Descripción', 'Cantidad', 'Precio_Unitario', 'Dto_pct', 'IVA_pct', 'Importe']],
+  [SHEET_HORAS, ['ID Horas', 'Fecha', 'ID Cliente', 'Nombre completo', 'Horas', 'ID Producto', 'Servicio_Producto', 'Notas']],
+  [SHEET_IVA, ['ID_Factura', 'Fecha', 'Trimestre', '% IVA', 'Importe IVA']],
+  [SHEET_IRPF, ['ID_Factura', 'Fecha', 'Trimestre', '% IRPF', 'Importe IRPF']],
+  [SHEET_CONFIG, ['Tipos IVA', '% IRPF', 'Estado lead', 'Procedencia', 'Estado presupuesto', 'Estado factura']]
 ];
 var CONFIG_INICIAL_ = [
-  ['21%', '0%', 'Contacte', 'Formulari', 'Esborrany', 'Esborrany'],
-  ['10%', '7%', 'Interessat', 'Recomanació', 'Rebut', 'Emesa'],
-  ['4%', '15%', 'Client', 'Contactes', 'Acceptat', 'Pendent de cobrar'],
-  ['0%', '', 'Cancel·lat', 'Prospecte', 'Rebutjat', 'Cobrada'],
-  ['', '', '', '', '', 'Anul·lada']
+  ['21%', '0%', 'Contacto', 'Formulario', 'Borrador', 'Borrador'],
+  ['10%', '7%', 'Interesado', 'Recomendación', 'Recibido', 'Emitida'],
+  ['4%', '15%', 'Cliente', 'Contactos', 'Aceptado', 'Pendiente de cobro'],
+  ['0%', '', 'Cancelado', 'Prospecto', 'Rechazado', 'Cobrada'],
+  ['', '', '', '', '', 'Anulada']
 ];
-var FMT_PCT_ = ['% IRPF', '% IVA', 'IVA_Actual', 'IVA_pct', 'Dte_pct'];
-var FMT_EUR_ = ['Base_Imposable', 'IVA', 'IRPF', 'TOTAL', 'Preu_Unitari', 'Import', 'Import IVA', 'Import IRPF'];
-var FMT_TXT_ = ['NIF', 'C.P.', 'Telf.', 'NIF client', 'NIF emissor', 'IBAN emissor', 'Bizum emissor', 'Valor'];
+var FMT_PCT_ = ['% IRPF', '% IVA', 'IVA_Actual', 'IVA_pct', 'Dto_pct'];
+var FMT_EUR_ = ['Base_Imponible', 'IVA', 'IRPF', 'TOTAL', 'Precio_Unitario', 'Importe', 'Importe IVA', 'Importe IRPF'];
+var FMT_TXT_ = ['NIF', 'C.P.', 'Teléfono', 'NIF cliente', 'NIF emisor', 'IBAN emisor', 'Bizum emisor', 'Valor'];
 
 function hojaPreparada_() {
   var hay = {};
   getSS_().getSheets().forEach(function (sh) { hay[sh.getName()] = true; });
-  return ESQUEMA_.every(function (e) { return hay[e[0]]; }) && !!headerMap_(getSheet_(SHEET_FACTURAS))['NIF emissor'];
+  return ESQUEMA_.every(function (e) { return hay[e[0]]; }) && !!headerMap_(getSheet_(SHEET_FACTURAS))['NIF emisor'];
+}
+
+/* ----- hojas creadas con la primera versión, que tenía pestañas y columnas en catalán ----- */
+var PESTANAS_CA_ = {
+  'Clients': 'Clientes', 'Productes': 'Productos', 'Pressupostos': 'Presupuestos', 'Factures': 'Facturas',
+  'Linies': 'Líneas', 'Control hores': 'Control de horas', 'Config': 'Configuración'
+};
+var CABECERAS_CA_ = {
+  'ID Client generat': 'ID Cliente generado', 'ID Client': 'ID Cliente', 'Nom / Raó Social': 'Nombre / Razón social', 'Nom complet': 'Nombre completo',
+  'Nom': 'Nombre', 'Cognoms': 'Apellidos', 'Adreça client': 'Dirección cliente', 'NIF client': 'NIF cliente',
+  'Adreça emissor': 'Dirección emisor', 'NIF emissor': 'NIF emisor', 'IBAN emissor': 'IBAN emisor', 'Bizum emissor': 'Bizum emisor',
+  'Emissor': 'Emisor', 'Adreça': 'Dirección', 'Municipi': 'Municipio', 'Telf.': 'Teléfono',
+  'Persona contacte': 'Persona de contacto', 'Servei_Producte': 'Servicio_Producto', 'Servei': 'Servicio', 'Estat': 'Estado',
+  'ID Producte': 'ID Producto', 'Preu_Unitari': 'Precio_Unitario', 'Tipus': 'Tipo', 'Any': 'Año',
+  'ID_Pressupost': 'ID_Presupuesto', 'Data Vencimient': 'Fecha vencimiento', 'Data': 'Fecha', 'Client': 'Cliente',
+  'Base_Imposable': 'Base_Imponible', 'Comentaris': 'Comentarios', 'Factures': 'Facturas', 'Motiu': 'Motivo',
+  'ID_Document': 'ID_Documento', 'Descripcio': 'Descripción', 'Quantitat': 'Cantidad', 'Dte_pct': 'Dto_pct',
+  'Import IVA': 'Importe IVA', 'Import IRPF': 'Importe IRPF', 'Import': 'Importe', 'ID Hores': 'ID Horas',
+  'Hores': 'Horas', 'Camp': 'Campo', 'Tipus IVA': 'Tipos IVA', 'Estat lead': 'Estado lead',
+  'Estat pressupost': 'Estado presupuesto', 'Estat factura': 'Estado factura'
+};
+var VALORES_CA_ = {
+  'Contacte': 'Contacto', 'Interessat': 'Interesado', 'Client': 'Cliente', 'Cancel·lat': 'Cancelado',
+  'Formulari': 'Formulario', 'Recomanació': 'Recomendación', 'Contactes': 'Contactos', 'Prospecte': 'Prospecto',
+  'Esborrany': 'Borrador', 'Emesa': 'Emitida', 'Pendent de cobrar': 'Pendiente de cobro', 'Anul·lada': 'Anulada',
+  'Rebut': 'Recibido', 'Acceptat': 'Aceptado', 'Rebutjat': 'Rechazado', 'Ordinària': 'Ordinaria',
+  'Servei': 'Servicio', 'Formació': 'Formación', 'Pressupost': 'Presupuesto', 'Si': 'Sí'
+};
+/** Columnas (ya en español) cuyos valores son de una lista fija y también se traducen. */
+var COLS_LISTA_ = {
+  'Leads': ['Estado', 'Procedencia'], 'Productos': ['Tipo'], 'Presupuestos': ['Estado', 'Enviada'],
+  'Facturas': ['Tipo', 'Estado', 'Enviada'], 'Líneas': ['Tipo'],
+  'Configuración': ['Estado lead', 'Procedencia', 'Estado presupuesto', 'Estado factura']
+};
+
+/** Traduce una hoja antigua sin mover ni borrar filas. El nombre de la pestaña se cambia al final:
+ *  si se interrumpe a medias, la próxima vez continúa donde estaba. */
+function traducirHoja_() {
+  var pestanas = Object.keys(PESTANAS_CA_).concat(['Empresa', 'Leads', 'IVA', 'IRPF']);
+  pestanas.forEach(function (viejo) {
+    var nuevo = PESTANAS_CA_[viejo] || viejo, sh = getSS_().getSheetByName(viejo);
+    if (!sh || (nuevo !== viejo && getSS_().getSheetByName(nuevo))) return;
+    var map = headerMap_(sh);
+    Object.keys(map).forEach(function (c) {
+      if (CABECERAS_CA_[c] && !map[CABECERAS_CA_[c]]) sh.getRange(1, map[c]).setValue(CABECERAS_CA_[c]);
+    });
+    map = headerMap_(sh);
+    var filas = sh.getLastRow() - 1;
+    (COLS_LISTA_[nuevo] || []).forEach(function (c) {
+      if (!map[c] || filas < 1) return;
+      var r = sh.getRange(2, map[c], filas, 1), cambia = false;
+      var v = r.getValues().map(function (f) {
+        if (Object.prototype.hasOwnProperty.call(VALORES_CA_, f[0])) { cambia = true; return [VALORES_CA_[f[0]]]; }
+        return f;
+      });
+      if (cambia) r.setValues(v);
+    });
+    if (nuevo !== viejo) sh.setName(nuevo);
+  });
 }
 
 /** Crea lo que falte. No borra ni cambia nada de lo que ya exista. */
 function prepararHoja_() {
   conLock_(function () {
+    traducirHoja_();
     ESQUEMA_.forEach(function (e) {
       var nombre = e[0], cols = e[1], sh = getSS_().getSheetByName(nombre), nueva = !sh;
       if (nueva) sh = getSS_().insertSheet(nombre);
@@ -256,7 +316,7 @@ function readEmpresa_() {
   CAMPOS_EMPRESA_.forEach(function (c) { emp[c] = ''; });
   var d = sheetRows_(getSheet_(SHEET_EMPRESA));
   d.rows.forEach(function (r) {
-    var k = String(val_(r.raw, d.map, 'Camp'));
+    var k = String(val_(r.raw, d.map, 'Campo'));
     if (CAMPOS_EMPRESA_.indexOf(k) > -1) emp[k] = String(val_(r.raw, d.map, 'Valor'));
   });
   return emp;
@@ -272,7 +332,7 @@ function empresaParaEmitir_() {
 }
 /** Datos del emisor que se congelan en cada factura. */
 function congelarEmisor_(e) {
-  return { 'Emissor': e.NombreFiscal, 'NIF emissor': e.NIF, 'Adreça emissor': direccionEmpresa_(e), 'IBAN emissor': e.IBAN, 'Bizum emissor': e.Bizum };
+  return { 'Emisor': e.NombreFiscal, 'NIF emisor': e.NIF, 'Dirección emisor': direccionEmpresa_(e), 'IBAN emisor': e.IBAN, 'Bizum emisor': e.Bizum };
 }
 /** NIF, NIE o CIF español con su letra o dígito de control correcto. */
 function nifValido_(v) {
@@ -355,7 +415,7 @@ function getAllData() {
   var itemsMap = readLinies_();
   var pres = readPresupuestos_();
   var fac = readFacturas_();
-  pres.forEach(function (d) { d.Items = itemsMap['Pressupost|' + d.Numero] || []; });
+  pres.forEach(function (d) { d.Items = itemsMap['Presupuesto|' + d.Numero] || []; });
   fac.forEach(function (d) { d.Items = itemsMap['Factura|' + d.Numero] || []; });
   return {
     empresa: readEmpresa_(),
@@ -367,11 +427,11 @@ function getAllData() {
     ivaHistorico: readSimple_(SHEET_IVA),
     irpfHistorico: readSimple_(SHEET_IRPF),
     config: {
-      estadosFactura: configLista_('Estat factura'),
-      estadosPresupuesto: configLista_('Estat pressupost'),
-      estadosLead: configLista_('Estat lead'),
+      estadosFactura: configLista_('Estado factura'),
+      estadosPresupuesto: configLista_('Estado presupuesto'),
+      estadosLead: configLista_('Estado lead'),
       procedencias: configLista_('Procedencia'),
-      tiposIVA: configLista_('Tipus IVA'),
+      tiposIVA: configLista_('Tipos IVA'),
       tiposIRPF: configLista_('% IRPF')
     }
   };
@@ -393,48 +453,48 @@ function readLinies_() {
   var d = sheetRows_(sh);
   var map = {};
   d.rows.forEach(function (r) {
-    var doc = val_(r.raw, d.map, 'ID_Document');
-    var tipo = val_(r.raw, d.map, 'Tipus');
+    var doc = val_(r.raw, d.map, 'ID_Documento');
+    var tipo = val_(r.raw, d.map, 'Tipo');
     if (!doc) return;
     var key = tipo + '|' + doc;
     (map[key] = map[key] || []).push({
-      ProductoID: val_(r.raw, d.map, 'ID Producte'),
-      Descripcion: val_(r.raw, d.map, 'Descripcio'),
-      Cantidad: Number(val_(r.raw, d.map, 'Quantitat')) || 0,
-      Precio: parseEuro_(val_(r.raw, d.map, 'Preu_Unitari')),
-      Dto: pctRead_(val_(r.raw, d.map, 'Dte_pct')),
+      ProductoID: val_(r.raw, d.map, 'ID Producto'),
+      Descripcion: val_(r.raw, d.map, 'Descripción'),
+      Cantidad: Number(val_(r.raw, d.map, 'Cantidad')) || 0,
+      Precio: parseEuro_(val_(r.raw, d.map, 'Precio_Unitario')),
+      Dto: pctRead_(val_(r.raw, d.map, 'Dto_pct')),
       IVAPct: pctRead_(val_(r.raw, d.map, 'IVA_pct')),
-      Importe: parseEuro_(val_(r.raw, d.map, 'Import'))
+      Importe: parseEuro_(val_(r.raw, d.map, 'Importe'))
     });
   });
   return map;
 }
 
-/** Nombre de una fila de Clients/Leads: columna única "Nom / Raó Social" (con respaldo por si aún existen las columnas antiguas). */
+/** Nombre de una fila de Clientes/Leads: columna única "Nombre / Razón social" (con respaldo por si aún existen las columnas antiguas). */
 function nombreFila_(raw, map) {
   var v = val_(raw, map, COL_NOM_);
   if (String(v).trim() !== '') return String(v).trim();
-  var c = val_(raw, map, 'Nom complet');
+  var c = val_(raw, map, 'Nombre completo');
   if (String(c).trim() !== '') return String(c).trim();
-  return (String(val_(raw, map, 'Nom')) + ' ' + String(val_(raw, map, 'Cognoms'))).trim();
+  return (String(val_(raw, map, 'Nombre')) + ' ' + String(val_(raw, map, 'Apellidos'))).trim();
 }
 
 function readClientes_() {
   var d = sheetRows_(getSheet_(SHEET_CLIENTS));
   return d.rows.map(function (r) {
     return {
-      ID: val_(r.raw, d.map, 'ID Client'),
+      ID: val_(r.raw, d.map, 'ID Cliente'),
       Nom: nombreFila_(r.raw, d.map), Cognoms: '',
       Nombre: nombreFila_(r.raw, d.map),
       NIF: String(val_(r.raw, d.map, 'NIF')),
-      Direccion: val_(r.raw, d.map, 'Adreça'),
+      Direccion: val_(r.raw, d.map, 'Dirección'),
       CP: String(val_(r.raw, d.map, 'C.P.')),
-      Municipio: val_(r.raw, d.map, 'Municipi'),
+      Municipio: val_(r.raw, d.map, 'Municipio'),
       Provincia: val_(r.raw, d.map, 'Provincia'),
-      Telefono: String(val_(r.raw, d.map, 'Telf.')),
+      Telefono: String(val_(r.raw, d.map, 'Teléfono')),
       Email: val_(r.raw, d.map, 'Email'),
       IRPF: pctRead_(val_(r.raw, d.map, '% IRPF')),
-      Persona: val_(r.raw, d.map, 'Persona contacte'),
+      Persona: val_(r.raw, d.map, 'Persona de contacto'),
       Notas: val_(r.raw, d.map, 'Notas')
     };
   });
@@ -448,18 +508,18 @@ function readLeads_() {
       ID: val_(r.raw, d.map, 'ID Lead'),
       Nom: nom, Cognoms: '', Nombre: nom,
       Procedencia: val_(r.raw, d.map, 'Procedencia'),
-      Direccion: val_(r.raw, d.map, 'Adreça'),
+      Direccion: val_(r.raw, d.map, 'Dirección'),
       CP: String(val_(r.raw, d.map, 'C.P.')),
-      Municipio: val_(r.raw, d.map, 'Municipi'),
+      Municipio: val_(r.raw, d.map, 'Municipio'),
       Provincia: val_(r.raw, d.map, 'Provincia'),
       NIF: String(val_(r.raw, d.map, 'NIF')),
-      Telefono: String(val_(r.raw, d.map, 'Telf.')),
+      Telefono: String(val_(r.raw, d.map, 'Teléfono')),
       Email: val_(r.raw, d.map, 'Email'),
-      Persona: val_(r.raw, d.map, 'Persona contacte'),
-      Servei: val_(r.raw, d.map, 'Servei'),
-      Estat: val_(r.raw, d.map, 'Estat'),
+      Persona: val_(r.raw, d.map, 'Persona de contacto'),
+      Servei: val_(r.raw, d.map, 'Servicio'),
+      Estat: val_(r.raw, d.map, 'Estado'),
       Notas: val_(r.raw, d.map, 'Notas'),
-      IDClient: val_(r.raw, d.map, 'ID Client generat')
+      IDClient: val_(r.raw, d.map, 'ID Cliente generado')
     };
   });
 }
@@ -468,13 +528,13 @@ function readHoras_() {
   var d = sheetRows_(getSheet_(SHEET_HORAS));
   return d.rows.map(function (r) {
     return {
-      ID: val_(r.raw, d.map, 'ID Hores'),
-      Fecha: val_(r.raw, d.map, 'Data'),
-      IDClient: String(val_(r.raw, d.map, 'ID Client')),
-      Cliente: val_(r.raw, d.map, 'Nom complet'),
-      Horas: parseEuro_(val_(r.raw, d.map, 'Hores')),
-      IDProducto: String(val_(r.raw, d.map, 'ID Producte')),
-      Producto: val_(r.raw, d.map, 'Servei_Producte'),
+      ID: val_(r.raw, d.map, 'ID Horas'),
+      Fecha: val_(r.raw, d.map, 'Fecha'),
+      IDClient: String(val_(r.raw, d.map, 'ID Cliente')),
+      Cliente: val_(r.raw, d.map, 'Nombre completo'),
+      Horas: parseEuro_(val_(r.raw, d.map, 'Horas')),
+      IDProducto: String(val_(r.raw, d.map, 'ID Producto')),
+      Producto: val_(r.raw, d.map, 'Servicio_Producto'),
       Notas: val_(r.raw, d.map, 'Notas')
     };
   });
@@ -484,11 +544,11 @@ function readProductos_() {
   var d = sheetRows_(getSheet_(SHEET_PRODUCTOS));
   return d.rows.map(function (r) {
     return {
-      ID: val_(r.raw, d.map, 'ID Producte'),
-      Nombre: val_(r.raw, d.map, 'Servei'),
-      Etiqueta: val_(r.raw, d.map, 'Servei_Producte'),
-      Tipo: val_(r.raw, d.map, 'Tipus'),
-      Precio: parseEuro_(val_(r.raw, d.map, 'Preu_Unitari')),
+      ID: val_(r.raw, d.map, 'ID Producto'),
+      Nombre: val_(r.raw, d.map, 'Servicio'),
+      Etiqueta: val_(r.raw, d.map, 'Servicio_Producto'),
+      Tipo: val_(r.raw, d.map, 'Tipo'),
+      Precio: parseEuro_(val_(r.raw, d.map, 'Precio_Unitario')),
       IVA: val_(r.raw, d.map, 'IVA_Actual') === '' ? 21 : pctRead_(val_(r.raw, d.map, 'IVA_Actual'))   // 0 % es un tipo válido (exentos)
     };
   });
@@ -499,21 +559,21 @@ function readPresupuestos_() {
   return d.rows.map(function (r) {
     return {
       Tipo: 'Presupuesto',
-      ID: val_(r.raw, d.map, 'ID_Pressupost'),
-      Numero: val_(r.raw, d.map, 'ID_Pressupost'),
-      Fecha: val_(r.raw, d.map, 'Data'),
+      ID: val_(r.raw, d.map, 'ID_Presupuesto'),
+      Numero: val_(r.raw, d.map, 'ID_Presupuesto'),
+      Fecha: val_(r.raw, d.map, 'Fecha'),
       FechaFin: '',
-      ClienteID: val_(r.raw, d.map, 'ID Client'),
-      ClienteNombre: val_(r.raw, d.map, 'Client'),
-      Subtotal: parseEuro_(val_(r.raw, d.map, 'Base_Imposable')),
+      ClienteID: val_(r.raw, d.map, 'ID Cliente'),
+      ClienteNombre: val_(r.raw, d.map, 'Cliente'),
+      Subtotal: parseEuro_(val_(r.raw, d.map, 'Base_Imponible')),
       IVA: parseEuro_(val_(r.raw, d.map, 'IVA')),
       IRPFPct: pctRead_(val_(r.raw, d.map, '% IRPF')),
       IRPFImporte: parseEuro_(val_(r.raw, d.map, 'IRPF')),
       Total: parseEuro_(val_(r.raw, d.map, 'TOTAL')),
-      Estado: val_(r.raw, d.map, 'Estat') || 'Esborrany',
+      Estado: val_(r.raw, d.map, 'Estado') || 'Borrador',
       Enviada: val_(r.raw, d.map, 'Enviada'),
-      Notas: val_(r.raw, d.map, 'Comentaris'),
-      FacturaRef: val_(r.raw, d.map, 'Factures')
+      Notas: val_(r.raw, d.map, 'Comentarios'),
+      FacturaRef: val_(r.raw, d.map, 'Facturas')
     };
   });
 }
@@ -521,34 +581,34 @@ function readPresupuestos_() {
 function readFacturas_() {
   var d = sheetRows_(getSheet_(SHEET_FACTURAS));
   return d.rows.map(function (r) {
-    var tipoFac = val_(r.raw, d.map, 'Tipus') || 'Ordinària';
+    var tipoFac = val_(r.raw, d.map, 'Tipo') || 'Ordinaria';
     return {
       Tipo: tipoFac === 'Rectificativa' ? 'Rectificativa' : 'Factura',
       ID: val_(r.raw, d.map, 'ID_Factura'),
       Numero: val_(r.raw, d.map, 'ID_Factura'),
       Origen: val_(r.raw, d.map, 'Origen'),
-      Fecha: val_(r.raw, d.map, 'Data'),
-      FechaFin: val_(r.raw, d.map, 'Data Vencimient'),
-      ClienteID: val_(r.raw, d.map, 'ID Client'),
-      ClienteNombre: val_(r.raw, d.map, 'Client'),
-      ClienteNIF: String(val_(r.raw, d.map, 'NIF client')),
-      ClienteDireccion: val_(r.raw, d.map, 'Adreça client'),
-      EmisorNombre: val_(r.raw, d.map, 'Emissor'),
-      EmisorNIF: String(val_(r.raw, d.map, 'NIF emissor')),
-      EmisorDireccion: val_(r.raw, d.map, 'Adreça emissor'),
-      EmisorIBAN: String(val_(r.raw, d.map, 'IBAN emissor')),
-      EmisorBizum: String(val_(r.raw, d.map, 'Bizum emissor')),
-      Subtotal: parseEuro_(val_(r.raw, d.map, 'Base_Imposable')),
+      Fecha: val_(r.raw, d.map, 'Fecha'),
+      FechaFin: val_(r.raw, d.map, 'Fecha vencimiento'),
+      ClienteID: val_(r.raw, d.map, 'ID Cliente'),
+      ClienteNombre: val_(r.raw, d.map, 'Cliente'),
+      ClienteNIF: String(val_(r.raw, d.map, 'NIF cliente')),
+      ClienteDireccion: val_(r.raw, d.map, 'Dirección cliente'),
+      EmisorNombre: val_(r.raw, d.map, 'Emisor'),
+      EmisorNIF: String(val_(r.raw, d.map, 'NIF emisor')),
+      EmisorDireccion: val_(r.raw, d.map, 'Dirección emisor'),
+      EmisorIBAN: String(val_(r.raw, d.map, 'IBAN emisor')),
+      EmisorBizum: String(val_(r.raw, d.map, 'Bizum emisor')),
+      Subtotal: parseEuro_(val_(r.raw, d.map, 'Base_Imponible')),
       IVA: parseEuro_(val_(r.raw, d.map, 'IVA')),
       IRPFPct: pctRead_(val_(r.raw, d.map, '% IRPF')),
       IRPFImporte: parseEuro_(val_(r.raw, d.map, 'IRPF')),
       Total: parseEuro_(val_(r.raw, d.map, 'TOTAL')),
-      Estado: val_(r.raw, d.map, 'Estat') || 'Pendent de cobrar',
+      Estado: val_(r.raw, d.map, 'Estado') || 'Pendiente de cobro',
       Enviada: val_(r.raw, d.map, 'Enviada'),
-      Notas: val_(r.raw, d.map, 'Comentaris'),
-      PresupuestoRef: val_(r.raw, d.map, 'ID_Pressupost'),
+      Notas: val_(r.raw, d.map, 'Comentarios'),
+      PresupuestoRef: val_(r.raw, d.map, 'ID_Presupuesto'),
       FacturaRectificada: val_(r.raw, d.map, 'ID_Factura_rectificada'),
-      Motivo: val_(r.raw, d.map, 'Motiu'),
+      Motivo: val_(r.raw, d.map, 'Motivo'),
       UrlPdf: val_(r.raw, d.map, 'URL PDF')
     };
   });
@@ -559,7 +619,7 @@ function readFacturas_() {
 /** Siguiente número de la serie (P, F o R) para un año. Llamar SOLO dentro del lock. */
 function nextNumero_(serie, fecha) {
   var sh = getSheet_(serie === 'P' ? SHEET_PRESUPUESTOS : SHEET_FACTURAS);
-  var colName = serie === 'P' ? 'ID_Pressupost' : 'ID_Factura';
+  var colName = serie === 'P' ? 'ID_Presupuesto' : 'ID_Factura';
   var d = sheetRows_(sh);
   var anio = fecha.getFullYear();
   var maxSeq = 0;
@@ -586,9 +646,9 @@ function escribirLinies_(numero, tipoLinea, lineas) {
   var rows = lineas.map(function (l) {
     var row = new Array(maxCol).fill('');
     var set = function (k, v) { if (map[k]) row[map[k] - 1] = v; };
-    set('ID_Document', numero); set('Tipus', tipoLinea); set('ID Producte', l.productoId);
-    set('Descripcio', seguro_(l.descripcion)); set('Quantitat', l.cantidad); set('Preu_Unitari', l.precio);
-    set('Dte_pct', l.dto / 100); set('IVA_pct', l.ivaPct / 100); set('Import', l.importe);
+    set('ID_Documento', numero); set('Tipo', tipoLinea); set('ID Producto', l.productoId);
+    set('Descripción', seguro_(l.descripcion)); set('Cantidad', l.cantidad); set('Precio_Unitario', l.precio);
+    set('Dto_pct', l.dto / 100); set('IVA_pct', l.ivaPct / 100); set('Importe', l.importe);
     return row;
   });
   if (!rows.length) return;
@@ -601,13 +661,13 @@ function registrarImpuestos_(numero, fecha, calc) {
   // (21 % en el caso habitual) y el importe total de IVA de la factura.
   var pctIva = calc.base !== 0 ? round2_(calc.iva / calc.base * 100) : 0;
   appendByHeader_(getSheet_(SHEET_IVA), {
-    'ID_Factura': numero, 'Data': fecha, 'Trimestre': trimestre_(fecha),
-    '% IVA': pctIva / 100, 'Import IVA': calc.iva
+    'ID_Factura': numero, 'Fecha': fecha, 'Trimestre': trimestre_(fecha),
+    '% IVA': pctIva / 100, 'Importe IVA': calc.iva
   });
   if (calc.irpf !== 0) {
     appendByHeader_(getSheet_(SHEET_IRPF), {
-      'ID_Factura': numero, 'Data': fecha, 'Trimestre': trimestre_(fecha),
-      '% IRPF': calc.irpfPct / 100, 'Import IRPF': calc.irpf
+      'ID_Factura': numero, 'Fecha': fecha, 'Trimestre': trimestre_(fecha),
+      '% IRPF': calc.irpfPct / 100, 'Importe IRPF': calc.irpf
     });
   }
 }
@@ -644,11 +704,11 @@ function buscarFila_(sheetName, colName, valor) {
 }
 
 function datosCliente_(clienteId) {
-  var f = buscarFila_(SHEET_CLIENTS, 'ID Client', clienteId);
+  var f = buscarFila_(SHEET_CLIENTS, 'ID Cliente', clienteId);
   if (!f) throw new Error('Cliente no encontrado: ' + clienteId);
   var m = f.d.map, r = f.row.raw;
   var nombre = nombreFila_(r, m);
-  var partes = [val_(r, m, 'Adreça'), (String(val_(r, m, 'C.P.')) + ' ' + String(val_(r, m, 'Municipi'))).trim(), val_(r, m, 'Provincia')]
+  var partes = [val_(r, m, 'Dirección'), (String(val_(r, m, 'C.P.')) + ' ' + String(val_(r, m, 'Municipio'))).trim(), val_(r, m, 'Provincia')]
     .filter(function (x) { return String(x).trim() !== ''; });
   return { id: clienteId, nombre: nombre, nif: String(val_(r, m, 'NIF')), direccion: partes.join(', '), email: val_(r, m, 'Email'), irpf: pctRead_(val_(r, m, '% IRPF')) };
 }
@@ -659,7 +719,7 @@ function datosContacto_(id) {
   var f = buscarFila_(SHEET_LEADS, 'ID Lead', id);
   if (!f) throw new Error('Lead no encontrado: ' + id);
   var m = f.d.map, r = f.row.raw;
-  var partes = [val_(r, m, 'Adreça'), (String(val_(r, m, 'C.P.')) + ' ' + String(val_(r, m, 'Municipi'))).trim(), val_(r, m, 'Provincia')]
+  var partes = [val_(r, m, 'Dirección'), (String(val_(r, m, 'C.P.')) + ' ' + String(val_(r, m, 'Municipio'))).trim(), val_(r, m, 'Provincia')]
     .filter(function (x) { return String(x).trim() !== ''; });
   return { id: id, nombre: nombreFila_(r, m), nif: String(val_(r, m, 'NIF')), direccion: partes.join(', '), email: val_(r, m, 'Email'), irpf: 0, esLead: true };
 }
@@ -683,14 +743,14 @@ function guardarPresupuesto_(doc) {
     if (!calc.lineas.length) throw new Error('El presupuesto no tiene líneas.');
     var numero = nextNumero_('P', fecha);
     appendByHeader_(getSheet_(SHEET_PRESUPUESTOS), {
-      'Any': fecha.getFullYear(), 'ID_Pressupost': numero, 'Data': fecha,
-      'ID Client': cli.id, 'Client': cli.nombre,
-      'Base_Imposable': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
-      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Estat': 'Esborrany', 'Enviada': 'No',
-      'Comentaris': doc.notas || ''
+      'Año': fecha.getFullYear(), 'ID_Presupuesto': numero, 'Fecha': fecha,
+      'ID Cliente': cli.id, 'Cliente': cli.nombre,
+      'Base_Imponible': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
+      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Estado': 'Borrador', 'Enviada': 'No',
+      'Comentarios': doc.notas || ''
     });
-    escribirLinies_(numero, 'Pressupost', calc.lineas);
-    return { ok: true, numero: numero, estado: 'Esborrany', total: calc.total };
+    escribirLinies_(numero, 'Presupuesto', calc.lineas);
+    return { ok: true, numero: numero, estado: 'Borrador', total: calc.total };
   });
 }
 
@@ -699,8 +759,8 @@ function emitirFactura_(doc) {
     var fecha = parseFecha_(doc.fecha);
     if (/^LEAD-/i.test(String(doc.clienteId))) throw new Error('Una factura solo se puede emitir a un cliente: convierte antes el lead en cliente.');
     if (doc.presupuestoRef) {
-      var pr = buscarFila_(SHEET_PRESUPUESTOS, 'ID_Pressupost', doc.presupuestoRef);
-      var yaFact = pr ? String(val_(pr.row.raw, pr.d.map, 'Factures')).trim() : '';
+      var pr = buscarFila_(SHEET_PRESUPUESTOS, 'ID_Presupuesto', doc.presupuestoRef);
+      var yaFact = pr ? String(val_(pr.row.raw, pr.d.map, 'Facturas')).trim() : '';
       if (yaFact) throw new Error('El presupuesto ' + doc.presupuestoRef + ' ya tiene la factura ' + yaFact + '.');
     }
     var emisor = congelarEmisor_(empresaParaEmitir_());
@@ -709,31 +769,31 @@ function emitirFactura_(doc) {
     if (!calc.lineas.length) throw new Error('La factura no tiene líneas.');
     var numero = nextNumero_('F', fecha);
     appendByHeader_(getSheet_(SHEET_FACTURAS), Object.assign({
-      'Any': fecha.getFullYear(), 'ID_Factura': numero, 'Data': fecha,
-      'Data Vencimient': doc.fechaFin ? parseFecha_(doc.fechaFin) : '',
-      'Tipus': 'Ordinària', 'Origen': 'App', 'ID_Pressupost': doc.presupuestoRef || '',
-      'ID Client': cli.id, 'Client': cli.nombre, 'NIF client': cli.nif, 'Adreça client': cli.direccion,
-      'Base_Imposable': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
-      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Enviada': 'No', 'Estat': 'Pendent de cobrar',
-      'Comentaris': doc.notas || ''
-    }, emisor), ['NIF client', 'NIF emissor', 'IBAN emissor', 'Bizum emissor']);
+      'Año': fecha.getFullYear(), 'ID_Factura': numero, 'Fecha': fecha,
+      'Fecha vencimiento': doc.fechaFin ? parseFecha_(doc.fechaFin) : '',
+      'Tipo': 'Ordinaria', 'Origen': 'App', 'ID_Presupuesto': doc.presupuestoRef || '',
+      'ID Cliente': cli.id, 'Cliente': cli.nombre, 'NIF cliente': cli.nif, 'Dirección cliente': cli.direccion,
+      'Base_Imponible': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
+      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Enviada': 'No', 'Estado': 'Pendiente de cobro',
+      'Comentarios': doc.notas || ''
+    }, emisor), ['NIF cliente', 'NIF emisor', 'IBAN emisor', 'Bizum emisor']);
     escribirLinies_(numero, 'Factura', calc.lineas);
     registrarImpuestos_(numero, fecha, calc);
     if (doc.presupuestoRef) vincularPresupuesto_(doc.presupuestoRef, numero, cli);
-    return { ok: true, numero: numero, estado: 'Pendent de cobrar', total: calc.total, base: calc.base, iva: calc.iva, irpf: calc.irpf };
+    return { ok: true, numero: numero, estado: 'Pendiente de cobro', total: calc.total, base: calc.base, iva: calc.iva, irpf: calc.irpf };
   });
 }
 
 function vincularPresupuesto_(idPres, idFactura, cli) {
-  var f = buscarFila_(SHEET_PRESUPUESTOS, 'ID_Pressupost', idPres);
+  var f = buscarFila_(SHEET_PRESUPUESTOS, 'ID_Presupuesto', idPres);
   if (!f) return;
   // si el presupuesto se hizo a un lead, ahora queda a nombre del cliente de la factura
-  if (cli && /^LEAD-/i.test(String(val_(f.row.raw, f.d.map, 'ID Client')))) {
-    if (f.d.map['ID Client']) f.sh.getRange(f.row._row, f.d.map['ID Client']).setValue(cli.id);
-    if (f.d.map['Client']) f.sh.getRange(f.row._row, f.d.map['Client']).setValue(cli.nombre);
+  if (cli && /^LEAD-/i.test(String(val_(f.row.raw, f.d.map, 'ID Cliente')))) {
+    if (f.d.map['ID Cliente']) f.sh.getRange(f.row._row, f.d.map['ID Cliente']).setValue(cli.id);
+    if (f.d.map['Cliente']) f.sh.getRange(f.row._row, f.d.map['Cliente']).setValue(cli.nombre);
   }
-  if (f.d.map['Factures']) f.sh.getRange(f.row._row, f.d.map['Factures']).setValue(idFactura);
-  if (f.d.map['Estat']) f.sh.getRange(f.row._row, f.d.map['Estat']).setValue('Acceptat');
+  if (f.d.map['Facturas']) f.sh.getRange(f.row._row, f.d.map['Facturas']).setValue(idFactura);
+  if (f.d.map['Estado']) f.sh.getRange(f.row._row, f.d.map['Estado']).setValue('Aceptado');
 }
 
 /**
@@ -749,7 +809,7 @@ function rectificarFactura(numeroOriginal, motivo, items) {
     var orig = buscarFila_(SHEET_FACTURAS, 'ID_Factura', numeroOriginal);
     if (!orig) throw new Error('No encuentro la factura ' + numeroOriginal);
     var m = orig.d.map, r = orig.row.raw;
-    if (String(val_(r, m, 'Tipus')) === 'Rectificativa') throw new Error('No se rectifica una rectificativa; emite otra factura.');
+    if (String(val_(r, m, 'Tipo')) === 'Rectificativa') throw new Error('No se rectifica una rectificativa; emite otra factura.');
     if (!String(motivo || '').trim()) throw new Error('Indica el motivo de la rectificación.');
     var yaExiste = sheetRows_(orig.sh).rows.some(function (x) {
       return String(val_(x.raw, m, 'ID_Factura_rectificada')) === String(numeroOriginal) && !items;
@@ -768,13 +828,13 @@ function rectificarFactura(numeroOriginal, motivo, items) {
     var fecha = new Date(); fecha = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), 12, 0, 0);
     var numero = nextNumero_('R', fecha);
     appendByHeader_(orig.sh, Object.assign({
-      'Any': fecha.getFullYear(), 'ID_Factura': numero, 'Data': fecha, 'Tipus': 'Rectificativa', 'Origen': 'App',
-      'ID_Factura_rectificada': numeroOriginal, 'Motiu': motivo,
-      'ID Client': val_(r, m, 'ID Client'), 'Client': val_(r, m, 'Client'),
-      'NIF client': String(val_(r, m, 'NIF client')), 'Adreça client': val_(r, m, 'Adreça client'),
-      'Base_Imposable': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
-      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Enviada': 'No', 'Estat': 'Pendent de cobrar'
-    }, emisor), ['NIF client', 'NIF emissor', 'IBAN emissor', 'Bizum emissor']);
+      'Año': fecha.getFullYear(), 'ID_Factura': numero, 'Fecha': fecha, 'Tipo': 'Rectificativa', 'Origen': 'App',
+      'ID_Factura_rectificada': numeroOriginal, 'Motivo': motivo,
+      'ID Cliente': val_(r, m, 'ID Cliente'), 'Cliente': val_(r, m, 'Cliente'),
+      'NIF cliente': String(val_(r, m, 'NIF cliente')), 'Dirección cliente': val_(r, m, 'Dirección cliente'),
+      'Base_Imponible': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
+      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Enviada': 'No', 'Estado': 'Pendiente de cobro'
+    }, emisor), ['NIF cliente', 'NIF emisor', 'IBAN emisor', 'Bizum emisor']);
     escribirLinies_(numero, 'Factura', calc.lineas);
     registrarImpuestos_(numero, fecha, calc);
     return { ok: true, numero: numero, rectifica: numeroOriginal, total: calc.total };
@@ -786,11 +846,11 @@ function rectificarFactura(numeroOriginal, motivo, items) {
 function actualizarEstado(numero, tipo, estado) {
   exigirAcceso_();
   var esPres = (tipo === 'Presupuesto');
-  var validos = configLista_(esPres ? 'Estat pressupost' : 'Estat factura');
+  var validos = configLista_(esPres ? 'Estado presupuesto' : 'Estado factura');
   if (validos.indexOf(estado) < 0) throw new Error('Estado no válido: ' + estado);
-  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Pressupost' : 'ID_Factura', numero);
-  if (!f || !f.d.map['Estat']) return { ok: false };
-  f.sh.getRange(f.row._row, f.d.map['Estat']).setValue(estado);
+  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Presupuesto' : 'ID_Factura', numero);
+  if (!f || !f.d.map['Estado']) return { ok: false };
+  f.sh.getRange(f.row._row, f.d.map['Estado']).setValue(estado);
   return { ok: true };
 }
 
@@ -809,7 +869,7 @@ function carpetaPdf_(anio) {
 function guardarPdf(numero, tipo, base64) {
   exigirAcceso_();
   var esPres = (tipo === 'Presupuesto');
-  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Pressupost' : 'ID_Factura', numero);
+  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Presupuesto' : 'ID_Factura', numero);
   if (!f) throw new Error('Documento no encontrado: ' + numero);
   var anio = String(numero).match(/(\d{4})-/)[1];
   var carpeta = carpetaPdf_(anio);
@@ -832,9 +892,9 @@ function pdfDeDocumento_(numero) {
 function enviarPorEmail(numero, tipo, asunto, cuerpo) {
   exigirAcceso_();
   var esPres = (tipo === 'Presupuesto');
-  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Pressupost' : 'ID_Factura', numero);
+  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Presupuesto' : 'ID_Factura', numero);
   if (!f) throw new Error('Documento no encontrado: ' + numero);
-  var cli = datosContacto_(val_(f.row.raw, f.d.map, 'ID Client'));
+  var cli = datosContacto_(val_(f.row.raw, f.d.map, 'ID Cliente'));
   if (!cli.email) throw new Error('El cliente no tiene email.');
   var pdf = pdfDeDocumento_(numero);
   if (!pdf) throw new Error('Primero guarda el PDF de ' + numero + '.');
@@ -843,7 +903,7 @@ function enviarPorEmail(numero, tipo, asunto, cuerpo) {
   var emp = empresaParaEmitir_();
   MailApp.sendEmail(cli.email, asunto || ((esPres ? 'Presupuesto ' : 'Factura ') + numero), cuerpo || '',
     { attachments: [pdf.getAs('application/pdf')], name: emp.NombreComercial || emp.NombreFiscal, replyTo: emp.Email });
-  if (f.d.map['Enviada']) f.sh.getRange(f.row._row, f.d.map['Enviada']).setValue('Si');
+  if (f.d.map['Enviada']) f.sh.getRange(f.row._row, f.d.map['Enviada']).setValue('Sí');
   return { ok: true, destinatario: cli.email, remitente: Session.getEffectiveUser().getEmail() };
 }
 
@@ -863,16 +923,16 @@ function saveCliente(c) {
   return conLock_(function () {
     var sh = getSheet_(SHEET_CLIENTS);
     var valores = {
-      [COL_NOM_]: String(c.Nom || '').trim(), 'NIF': c.NIF || '', 'Adreça': c.Direccion || '',
-      'C.P.': c.CP || '', 'Municipi': c.Municipio || '', 'Provincia': c.Provincia || '',
-      'Telf.': c.Telefono || '', 'Email': c.Email || '', '% IRPF': Number(c.IRPF || 0) / 100
+      [COL_NOM_]: String(c.Nom || '').trim(), 'NIF': c.NIF || '', 'Dirección': c.Direccion || '',
+      'C.P.': c.CP || '', 'Municipio': c.Municipio || '', 'Provincia': c.Provincia || '',
+      'Teléfono': c.Telefono || '', 'Email': c.Email || '', '% IRPF': Number(c.IRPF || 0) / 100
     };
     // Persona de contacto y notas: opcionales; solo se escriben si llegan en la petición
-    if (c.Persona !== undefined) valores['Persona contacte'] = String(c.Persona || '');
+    if (c.Persona !== undefined) valores['Persona de contacto'] = String(c.Persona || '');
     if (c.Notas !== undefined) valores['Notas'] = String(c.Notas || '');
-    var textos = ['NIF', 'C.P.', 'Telf.'];
+    var textos = ['NIF', 'C.P.', 'Teléfono'];
     if (c.ID) {
-      var f = buscarFila_(SHEET_CLIENTS, 'ID Client', c.ID);
+      var f = buscarFila_(SHEET_CLIENTS, 'ID Cliente', c.ID);
       if (!f) throw new Error('Cliente no encontrado: ' + c.ID);
       Object.keys(valores).forEach(function (k) {
         if (!f.d.map[k]) return;
@@ -890,35 +950,35 @@ function saveCliente(c) {
  *  Sin bloqueo propio: quien la llama ya debe tener el LockService. */
 function crearFilaCliente_(valores, textos) {
   var sh = getSheet_(SHEET_CLIENTS);
-  var id = nextId_(sh, 'ID Client', 'CLI');
-  valores['ID Client'] = id; valores['Requereix Pressupost'] = 'No';
+  var id = nextId_(sh, 'ID Cliente', 'CLI');
+  valores['ID Cliente'] = id;
   var n = appendByHeader_(sh, valores, textos);
   return id;
 }
 
 /* ======================= leads ======================= */
 
-var LEAD_CLIENT_ = 'Client';   // valor de "Estat lead" que significa "ya es cliente"
+var LEAD_CLIENT_ = 'Cliente';   // valor de "Estado lead" que significa "ya es cliente"
 
 function saveLead(l) {
   exigirAcceso_();
   return conLock_(function () {
     var sh = getSheet_(SHEET_LEADS);
     var valores = {
-      [COL_NOM_]: String(l.Nom || '').trim(), 'Procedencia': l.Procedencia || '', 'Adreça': l.Direccion || '',
-      'C.P.': l.CP || '', 'Municipi': l.Municipio || '', 'Provincia': l.Provincia || '', 'NIF': l.NIF || '',
-      'Telf.': l.Telefono || '', 'Email': l.Email || ''
+      [COL_NOM_]: String(l.Nom || '').trim(), 'Procedencia': l.Procedencia || '', 'Dirección': l.Direccion || '',
+      'C.P.': l.CP || '', 'Municipio': l.Municipio || '', 'Provincia': l.Provincia || '', 'NIF': l.NIF || '',
+      'Teléfono': l.Telefono || '', 'Email': l.Email || ''
     };
-    if (l.Persona !== undefined) valores['Persona contacte'] = String(l.Persona || '');
-    if (l.Servei !== undefined) valores['Servei'] = String(l.Servei || '');
+    if (l.Persona !== undefined) valores['Persona de contacto'] = String(l.Persona || '');
+    if (l.Servei !== undefined) valores['Servicio'] = String(l.Servei || '');
     if (l.Notas !== undefined) valores['Notas'] = String(l.Notas || '');
-    var textos = ['NIF', 'C.P.', 'Telf.'];
+    var textos = ['NIF', 'C.P.', 'Teléfono'];
     var id, estatAnterior = '';
     if (l.ID) {
       var f = buscarFila_(SHEET_LEADS, 'ID Lead', l.ID);
       if (!f) throw new Error('Lead no encontrado: ' + l.ID);
-      estatAnterior = String(val_(f.row.raw, f.d.map, 'Estat'));
-      if (l.Estat !== undefined) valores['Estat'] = l.Estat;
+      estatAnterior = String(val_(f.row.raw, f.d.map, 'Estado'));
+      if (l.Estat !== undefined) valores['Estado'] = l.Estat;
       Object.keys(valores).forEach(function (k) {
         if (!f.d.map[k]) return;
         var cell = sh.getRange(f.row._row, f.d.map[k]);
@@ -928,12 +988,12 @@ function saveLead(l) {
       id = l.ID;
     } else {
       id = nextId_(sh, 'ID Lead', 'LEAD');
-      valores['ID Lead'] = id; valores['Estat'] = l.Estat || 'Contacte';
+      valores['ID Lead'] = id; valores['Estado'] = l.Estat || 'Contacto';
       appendByHeader_(sh, valores, textos);
     }
     var res = { ok: true, id: id };
-    // Si el lead PASA a "Client" (no estaba ya como Client), se crea el cliente automáticamente
-    if (!l.NoConvertir && valores['Estat'] === LEAD_CLIENT_ && estatAnterior !== LEAD_CLIENT_) {
+    // Si el lead PASA a "Cliente" (no lo era ya), se crea el cliente automáticamente
+    if (!l.NoConvertir && valores['Estado'] === LEAD_CLIENT_ && estatAnterior !== LEAD_CLIENT_) {
       var conv = convertirLeadInterno_(id, false);
       if (conv.duplicado) res.duplicado = conv.duplicado; else res.clienteId = conv.clienteId;
     }
@@ -946,24 +1006,24 @@ function convertirLeadInterno_(idLead, forzar) {
   var f = buscarFila_(SHEET_LEADS, 'ID Lead', idLead);
   if (!f) throw new Error('Lead no encontrado: ' + idLead);
   var g = function (k) { return val_(f.row.raw, f.d.map, k); };
-  if (String(g('ID Client generat')) !== '') throw new Error('Este lead ya se convirtió en el cliente ' + g('ID Client generat') + '.');
+  if (String(g('ID Cliente generado')) !== '') throw new Error('Este lead ya se convirtió en el cliente ' + g('ID Cliente generado') + '.');
   var nif = String(g('NIF')).toUpperCase().replace(/[\s.\-]/g, '');
   if (nif && !forzar) {
     var dc = sheetRows_(getSheet_(SHEET_CLIENTS));
     for (var i = 0; i < dc.rows.length; i++) {
       var nifC = String(val_(dc.rows[i].raw, dc.map, 'NIF')).toUpperCase().replace(/[\s.\-]/g, '');
-      if (nifC === nif) return { ok: false, duplicado: { id: val_(dc.rows[i].raw, dc.map, 'ID Client'), nombre: nombreFila_(dc.rows[i].raw, dc.map) } };
+      if (nifC === nif) return { ok: false, duplicado: { id: val_(dc.rows[i].raw, dc.map, 'ID Cliente'), nombre: nombreFila_(dc.rows[i].raw, dc.map) } };
     }
   }
   var valores = {
-    [COL_NOM_]: nombreFila_(f.row.raw, f.d.map), 'NIF': g('NIF'), 'Adreça': g('Adreça'), 'C.P.': g('C.P.'),
-    'Municipi': g('Municipi'), 'Provincia': g('Provincia'), 'Telf.': g('Telf.'), 'Email': g('Email'),
-    'Persona contacte': g('Persona contacte'), 'Notas': g('Notas'), '% IRPF': 0
+    [COL_NOM_]: nombreFila_(f.row.raw, f.d.map), 'NIF': g('NIF'), 'Dirección': g('Dirección'), 'C.P.': g('C.P.'),
+    'Municipio': g('Municipio'), 'Provincia': g('Provincia'), 'Teléfono': g('Teléfono'), 'Email': g('Email'),
+    'Persona de contacto': g('Persona de contacto'), 'Notas': g('Notas'), '% IRPF': 0
   };
-  var clienteId = crearFilaCliente_(valores, ['NIF', 'C.P.', 'Telf.']);
-  if (f.d.map['Estat']) f.sh.getRange(f.row._row, f.d.map['Estat']).setValue(LEAD_CLIENT_);
-  if (f.d.map['ID Client generat']) {
-    var cell = f.sh.getRange(f.row._row, f.d.map['ID Client generat']);
+  var clienteId = crearFilaCliente_(valores, ['NIF', 'C.P.', 'Teléfono']);
+  if (f.d.map['Estado']) f.sh.getRange(f.row._row, f.d.map['Estado']).setValue(LEAD_CLIENT_);
+  if (f.d.map['ID Cliente generado']) {
+    var cell = f.sh.getRange(f.row._row, f.d.map['ID Cliente generado']);
     cell.setNumberFormat('@'); cell.setValue(clienteId);
   }
   return { ok: true, clienteId: clienteId };
@@ -976,7 +1036,7 @@ function convertirLeadACliente(idLead, forzar) {
 
 function saveCampoLead(id, campo, valor) {
   exigirAcceso_();
-  if (['Persona contacte', 'Notas'].indexOf(campo) < 0) throw new Error('Campo no permitido: ' + campo);
+  if (['Persona de contacto', 'Notas'].indexOf(campo) < 0) throw new Error('Campo no permitido: ' + campo);
   return conLock_(function () {
     var f = buscarFila_(SHEET_LEADS, 'ID Lead', id);
     if (!f) throw new Error('Lead no encontrado: ' + id);
@@ -989,7 +1049,7 @@ function saveCampoLead(id, campo, valor) {
 
 function deleteLead(id) {
   exigirAcceso_();
-  if (filaDeId_(getSheet_(SHEET_PRESUPUESTOS), 'ID Client', id)) throw new Error('Este lead tiene presupuestos y no se puede borrar.');
+  if (filaDeId_(getSheet_(SHEET_PRESUPUESTOS), 'ID Cliente', id)) throw new Error('Este lead tiene presupuestos y no se puede borrar.');
   return borrarPorId_(SHEET_LEADS, 'ID Lead', id);
 }
 
@@ -1006,19 +1066,19 @@ function formulaBuscar_(hojaOrigen, colDevuelve, colClave, celdaClave) {
   return '=IFERROR(INDEX(' + hojaOrigen + '!$' + A + ':$' + A + ',MATCH(' + celdaClave + ',' + hojaOrigen + '!$' + K + ':$' + K + ',0)),"")';
 }
 
-/** Rellena en la fila n la columna de fórmula (Nom complet / Servei_Producte).
+/** Rellena en la fila n la columna de fórmula (Nombre completo / Servicio_Producto).
  *  1) Copia la fórmula de la fila anterior (no depende del idioma de la hoja).
  *  2) Si no hay fórmula que copiar, la escribe; si la hoja la rechaza (#ERROR!), repite con ";". */
 function ponerFormulaHora_(sh, n, map, colDestino, hojaOrigen, colDevuelve, colClave) {
   var col = map[colDestino];
-  if (!col || !map['ID Client']) return;
+  if (!col || !map['ID Cliente']) return;
   for (var r = n - 1; r >= 2; r--) {
     if (sh.getRange(r, col).getFormula()) {
       sh.getRange(r, col).copyTo(sh.getRange(n, col), SpreadsheetApp.CopyPasteType.PASTE_FORMULA, false);
       return;
     }
   }
-  var claveCol = (colClave === 'ID Client') ? map['ID Client'] : map['ID Producte'];
+  var claveCol = (colClave === 'ID Cliente') ? map['ID Cliente'] : map['ID Producto'];
   if (!claveCol) return;
   var f = formulaBuscar_(hojaOrigen, colDevuelve, colClave, colLetra_(claveCol) + n);
   if (!f) return;
@@ -1037,42 +1097,42 @@ function saveHora(h) {
     if (!h.IDClient) throw new Error('Selecciona un cliente.');
     if (!h.IDProducto) throw new Error('Selecciona un producto o servicio.');
     var valores = {
-      'Data': parseFecha_(h.Fecha), 'ID Client': String(h.IDClient), 'Hores': horas,
-      'ID Producte': String(h.IDProducto), 'Notas': String(h.Notas || '')
+      'Fecha': parseFecha_(h.Fecha), 'ID Cliente': String(h.IDClient), 'Horas': horas,
+      'ID Producto': String(h.IDProducto), 'Notas': String(h.Notas || '')
     };
     var map = headerMap_(sh);
     if (h.ID) {
-      var f = buscarFila_(SHEET_HORAS, 'ID Hores', h.ID);
+      var f = buscarFila_(SHEET_HORAS, 'ID Horas', h.ID);
       if (!f) throw new Error('Registro de horas no encontrado: ' + h.ID);
       Object.keys(valores).forEach(function (k) {
         if (!f.d.map[k]) return;
         var cell = sh.getRange(f.row._row, f.d.map[k]);
-        if (k === 'Data') cell.setNumberFormat(FORMATO_FECHA_);
+        if (k === 'Fecha') cell.setNumberFormat(FORMATO_FECHA_);
         cell.setValue(seguro_(valores[k]));
       });
-      return { ok: true, id: h.ID };   // Nom complet y Servei_Producte se recalculan solos
+      return { ok: true, id: h.ID };   // Nombre completo y Servicio_Producto se recalculan solos
     }
-    var id = nextId_(sh, 'ID Hores', 'HOR');
-    valores['ID Hores'] = id;
+    var id = nextId_(sh, 'ID Horas', 'HOR');
+    valores['ID Horas'] = id;
     var n = appendByHeader_(sh, valores, []);
-    ponerFormulaHora_(sh, n, map, 'Nom complet', SHEET_CLIENTS, COL_NOM_, 'ID Client');
-    ponerFormulaHora_(sh, n, map, 'Servei_Producte', SHEET_PRODUCTOS, 'Servei_Producte', 'ID Producte');
+    ponerFormulaHora_(sh, n, map, 'Nombre completo', SHEET_CLIENTS, COL_NOM_, 'ID Cliente');
+    ponerFormulaHora_(sh, n, map, 'Servicio_Producto', SHEET_PRODUCTOS, 'Servicio_Producto', 'ID Producto');
     return { ok: true, id: id };
   });
 }
 
 function deleteHora(id) {
   exigirAcceso_();
-  return borrarPorId_(SHEET_HORAS, 'ID Hores', id);
+  return borrarPorId_(SHEET_HORAS, 'ID Horas', id);
 }
 
 function saveContactoCliente(id, persona) {
   exigirAcceso_();
   return conLock_(function () {
-    var f = buscarFila_(SHEET_CLIENTS, 'ID Client', id);
+    var f = buscarFila_(SHEET_CLIENTS, 'ID Cliente', id);
     if (!f) throw new Error('Cliente no encontrado: ' + id);
-    if (!f.d.map['Persona contacte']) throw new Error('No existe la columna "Persona contacte" en la hoja Clients.');
-    f.sh.getRange(f.row._row, f.d.map['Persona contacte']).setValue(seguro_(String(persona || '')));
+    if (!f.d.map['Persona de contacto']) throw new Error('No existe la columna "Persona de contacto" en la hoja Clientes.');
+    f.sh.getRange(f.row._row, f.d.map['Persona de contacto']).setValue(seguro_(String(persona || '')));
     return { ok: true, id: id };
   });
 }
@@ -1080,9 +1140,9 @@ function saveContactoCliente(id, persona) {
 function saveNotasCliente(id, notas) {
   exigirAcceso_();
   return conLock_(function () {
-    var f = buscarFila_(SHEET_CLIENTS, 'ID Client', id);
+    var f = buscarFila_(SHEET_CLIENTS, 'ID Cliente', id);
     if (!f) throw new Error('Cliente no encontrado: ' + id);
-    if (!f.d.map['Notas']) throw new Error('No existe la columna "Notas" en la hoja Clients.');
+    if (!f.d.map['Notas']) throw new Error('No existe la columna "Notas" en la hoja Clientes.');
     var cell = f.sh.getRange(f.row._row, f.d.map['Notas']);
     cell.setNumberFormat('@');
     cell.setValue(String(notas || ''));
@@ -1092,11 +1152,11 @@ function saveNotasCliente(id, notas) {
 
 function deleteCliente(id) {
   exigirAcceso_();
-  var usado = [[SHEET_FACTURAS, 'ID Client'], [SHEET_PRESUPUESTOS, 'ID Client']].some(function (p) {
+  var usado = [[SHEET_FACTURAS, 'ID Cliente'], [SHEET_PRESUPUESTOS, 'ID Cliente']].some(function (p) {
     return !!filaDeId_(getSheet_(p[0]), p[1], id);
   });
   if (usado) throw new Error('Este cliente tiene facturas o presupuestos y no se puede borrar.');
-  return borrarPorId_(SHEET_CLIENTS, 'ID Client', id);
+  return borrarPorId_(SHEET_CLIENTS, 'ID Cliente', id);
 }
 
 function saveProducto(p) {
@@ -1104,17 +1164,17 @@ function saveProducto(p) {
   return conLock_(function () {
     var sh = getSheet_(SHEET_PRODUCTOS);
     var valores = {
-      'Servei': p.Nombre || '', 'Servei_Producte': p.Nombre || '', 'Tipus': p.Tipo || '',
-      'Preu_Unitari': Number(p.Precio || 0), 'IVA_Actual': Number(p.IVA === undefined ? 21 : p.IVA) / 100
+      'Servicio': p.Nombre || '', 'Servicio_Producto': p.Nombre || '', 'Tipo': p.Tipo || '',
+      'Precio_Unitario': Number(p.Precio || 0), 'IVA_Actual': Number(p.IVA === undefined ? 21 : p.IVA) / 100
     };
     if (p.ID) {
-      var f = buscarFila_(SHEET_PRODUCTOS, 'ID Producte', p.ID);
+      var f = buscarFila_(SHEET_PRODUCTOS, 'ID Producto', p.ID);
       if (!f) throw new Error('Producto no encontrado: ' + p.ID);
       Object.keys(valores).forEach(function (k) { if (f.d.map[k]) sh.getRange(f.row._row, f.d.map[k]).setValue(seguro_(valores[k])); });
       return { ok: true, id: p.ID };   // las líneas ya emitidas conservan su precio
     }
-    var id = nextId_(sh, 'ID Producte', 'PROD');
-    valores['ID Producte'] = id;
+    var id = nextId_(sh, 'ID Producto', 'PROD');
+    valores['ID Producto'] = id;
     appendByHeader_(sh, valores);
     return { ok: true, id: id };
   });
@@ -1123,7 +1183,7 @@ function saveProducto(p) {
 function deleteProducto(id) {
   exigirAcceso_();
   // las líneas históricas guardan su propia descripción y precio
-  return borrarPorId_(SHEET_PRODUCTOS, 'ID Producte', id);
+  return borrarPorId_(SHEET_PRODUCTOS, 'ID Producto', id);
 }
 
 /* ======================= datos de ejemplo ======================= */
@@ -1149,10 +1209,10 @@ function cargarDatosEjemplo() {
   ].map(function (c) {
     return saveCliente({ Nom: c[0], NIF: c[1], Direccion: c[2], CP: c[3], Municipio: c[4], Provincia: c[5], Email: c[6], IRPF: c[7] }).id;
   });
-  saveLead({ Nom: 'Taller Imaginario', Procedencia: 'Recomanació', Email: 'taller@example.com', Servei: 'Revisión anual', Estat: 'Interessat' });
-  saveLead({ Nom: 'Panadería Supuesta', Procedencia: 'Formulari', Email: 'panaderia@example.com', Servei: 'Instalación eléctrica', Estat: 'Contacte' });
+  saveLead({ Nom: 'Taller Imaginario', Procedencia: 'Recomendación', Email: 'taller@example.com', Servei: 'Revisión anual', Estat: 'Interesado' });
+  saveLead({ Nom: 'Panadería Supuesta', Procedencia: 'Formulario', Email: 'panaderia@example.com', Servei: 'Instalación eléctrica', Estat: 'Contacto' });
   var prods = [['Instalación eléctrica', 450, 21], ['Hora de mano de obra', 38, 21], ['Revisión anual', 120, 21], ['Reforma en vivienda', 980, 10]];
-  var ids = prods.map(function (p) { return saveProducto({ Nombre: p[0], Tipo: 'Servei', Precio: p[1], IVA: p[2] }).id; });
+  var ids = prods.map(function (p) { return saveProducto({ Nombre: p[0], Tipo: 'Servicio', Precio: p[1], IVA: p[2] }).id; });
   var linea = function (i, cant, dto) { return { productoId: ids[i], descripcion: prods[i][0], cantidad: cant, precio: prods[i][1], dto: dto || 0, ivaPct: prods[i][2] }; };
   var fac = [
     [150, 0, [linea(0, 1), linea(1, 6)]], [118, 1, [linea(2, 1)]], [84, 2, [linea(3, 1), linea(1, 10, 5)]],

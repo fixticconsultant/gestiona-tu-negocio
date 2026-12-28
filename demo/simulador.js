@@ -29,7 +29,7 @@ function crearSimulador(opciones) {
   /* ---------- celdas ---------- */
   function get(h, r, c) {
     var f = h.formulas[r + ',' + c];
-    if (f) return calcularFormula(f);
+    if (f) return calcularFormula(f, h);
     var fila = h.filas[r - 1];
     return fila && fila[c - 1] !== undefined ? fila[c - 1] : '';
   }
@@ -42,10 +42,10 @@ function crearSimulador(opciones) {
   }
   function numCol(l) { return l.split('').reduce(function (a, x) { return a * 26 + x.charCodeAt(0) - 64; }, 0); }
   /** Solo entiende la fórmula que escribe la app: =IFERROR(INDEX(H!$B:$B,MATCH(C2,H!$A:$A,0)),"") */
-  function calcularFormula(f) {
+  function calcularFormula(f, aqui) {
     var m = f.match(/INDEX\((.+?)!\$([A-Z]+):.*?MATCH\(([A-Z]+)(\d+),.+?!\$([A-Z]+):/);
     if (!m) return '#ERROR!';
-    var origen = hojas[m[1]], aqui = hojas['Control hores'];
+    var origen = hojas[m[1]];
     var clave = get(aqui, Number(m[4]), numCol(m[3]));
     for (var r = 1; r <= origen.filas.length; r++) if (clave !== '' && get(origen, r, numCol(m[5])) === clave) return get(origen, r, numCol(m[2]));
     return '';
@@ -82,6 +82,11 @@ function crearSimulador(opciones) {
     var h = hojas[n];
     return {
       getName: function () { return n; },
+      setName: function (nuevo) {   // como en Google, las fórmulas que apuntan a esta pestaña siguen funcionando
+        hojas[nuevo] = h; delete hojas[n]; orden[orden.indexOf(n)] = nuevo;
+        orden.forEach(function (o) { var f = hojas[o].formulas; Object.keys(f).forEach(function (k) { f[k] = f[k].split(n + '!').join(nuevo + '!'); }); });
+        n = nuevo;
+      },
       getLastRow: function () { return ultimaFila(h); }, getLastColumn: function () { return ultimaCol(h); },
       getMaxRows: function () { return h.maxR; }, getMaxColumns: function () { return h.maxC; },
       insertRowsAfter: function (_, k) { h.maxR += k; }, insertColumnsAfter: function (_, k) { h.maxC += k; },

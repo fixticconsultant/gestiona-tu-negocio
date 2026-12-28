@@ -25,6 +25,12 @@ La demo ejecuta el mismo `Code.gs` que se instala al cliente, sobre un simulador
 
 Las pestañas de la hoja se crean solas la primera vez. Para ver la app con datos de ejemplo, recarga la hoja y usa el menú **Gestiona tu negocio > Cargar datos de ejemplo**. Solo funciona en una hoja vacía: hazlo en una copia aparte de la que usarás de verdad.
 
+## Actualizarla
+
+1. En Apps Script, sustituye todo el contenido de `Código.gs` y de `Index` por el de los archivos nuevos, los dos a la vez, y guarda.
+2. **Implementar > Gestionar implementaciones > Editar (lápiz) > Versión: Nueva versión > Implementar**. La URL no cambia.
+3. Abre la app. Si la hoja se creó con la primera versión, en catalán, sus pestañas, columnas y estados pasan solos a español sin perder datos.
+
 ## Datos de tu empresa
 
 Nombre, NIF, dirección, email, IBAN, Bizum y logotipo se editan en **Mi empresa** y se guardan en la pestaña `Empresa`. En el código no hay ninguno. Sin los datos obligatorios no se puede emitir ningún documento. Cada factura guarda una copia de los datos con los que se emitió.

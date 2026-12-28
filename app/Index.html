@@ -842,8 +842,8 @@
       <div class="full"><label data-i18n="prod.nombre">Nombre</label><input id="newProductoNombre"></div>
       <div><label data-i18n="th.tipo">Tipo</label>
         <select id="newProductoTipo">
-          <option value="Servei" data-i18n="prod.t.servei">Servicio</option>
-          <option value="Formació" data-i18n="prod.t.formacio">Formación</option>
+          <option value="Servicio" data-i18n="prod.t.servei">Servicio</option>
+          <option value="Formación" data-i18n="prod.t.formacio">Formación</option>
         </select>
       </div>
       <div><label data-i18n="prod.precio.u">Precio unitario (€)</label><input id="newProductoPrecio" type="text" inputmode="decimal" value="0"></div>
@@ -967,7 +967,7 @@ function runServer(fnName){
   });
 }
 /* ================= idiomas (CA / ES) =================
-   Solo se traduce la interfaz. Los valores guardados en el Sheet (estados, tipos...) siguen en catalán
+   Solo se traduce la interfaz. Los valores guardados en el Sheet (estados, tipos...) están en español
    y se muestran a través de t('st.<valor>') / t('tipo.<valor>'). */
 const I18N = {
 es: {
@@ -999,7 +999,7 @@ es: {
   'emp.badiban':'El IBAN no es correcto: revisa los dígitos.',
   'emp.bademail':'El email no es correcto.',
   'emp.needed':'Antes de guardar documentos, completa los datos de tu empresa.',
-  'ld.proc.Recomanació':'Recomendación',
+  'ld.proc.Recomendación':'Recomendación',
   'loading':'Cargando datos del Sheet…','err.connect':'No se pudo conectar con el Sheet: ',
   'home.title':'Menos papeleo, más tiempo para tu negocio.','home.desc':'Presupuestos y facturas en PDF en un clic, con clientes y servicios siempre a mano. Y el IVA y el IRPF de cada trimestre, ordenados y a la vista.',
   'home.nuevo':'Nuevo documento','home.historial':'Histórico','home.clientes':'Gestión de clientes',
@@ -1037,7 +1037,7 @@ es: {
   'cli.empty':'Todavía no has guardado ningún cliente.',
   'sel.clients':'Clientes','sel.leads':'Leads','em.lead.conv':'Este presupuesto es de un lead («{c}»). Para emitir la factura se convertirá en cliente. ¿Continuar?','em.lead.dup':'Ya existe el cliente «{c}» ({id}) con el mismo NIF que el lead. ¿Usar ese cliente para la factura?','em.lead.err':'No se pudo convertir el lead en cliente: ',
   'dc.title':'Datos del cliente obligatorios','dc.intro':'Para emitir la factura, el cliente «{c}» debe tener NIF, dirección, C.P., municipio y provincia. Complétalos para continuar.','dc.save':'Guardar y emitir factura','dc.missing':'Rellena todos los campos obligatorios: ','dc.err':'No se pudieron guardar los datos del cliente: ',
-  'sv.saving':'Guardando…','sv.saved':'Registro guardado','imp.exportempty':'No hay registros para exportar.','dh.title':'Control de horas','dh.sub':'Horas trabajadas por cliente','dh.total':'Total horas','dh.chart':'Total horas por cliente','dh.pie':'Reparto de horas por cliente','dh.list':'Listado de horas por cliente','dh.prod':'Servicios / Productos','dh.none':'No hay horas con estos filtros.','dh.others':'Otros','dh.clientes':'Cliente','m.from':'Remitente: ','home.horas':'Control de horas','hor.search.ph':'Buscar por cliente, producto, fecha o notas','hor.new':'+ Nuevo registro','hor.fecha':'Fecha','hor.cliente':'Cliente','hor.horas':'Horas','hor.prod':'Producto / servicio','hor.tipo':'Tipo','hor.notas':'Notas','hor.allclientes':'Todos los clientes','hor.alltipos':'Todos los tipos','hor.count':'{n} de {m} registros · {h} h','hor.nomatch':'Ningún registro coincide con los filtros.','hor.empty':'Todavía no hay horas registradas.','hor.add':'Añadir registro de horas','hor.edit':'Editar registro de horas','hor.save':'Guardar registro','hor.needhoras':'Indica las horas trabajadas (mayor que 0).','hor.needcli':'Selecciona un cliente.','hor.needprod':'Selecciona un producto o servicio.','hor.needfecha':'Indica la fecha.','hor.errsave':'No se pudo guardar el registro: ','hor.confirmdel':'¿Eliminar este registro de horas? Esta acción no se puede deshacer.','hor.exportempty':'No hay registros para exportar.','hor.notes.ph':'Notas (opcional)','hor.selcli':'Selecciona un cliente…','hor.selprod':'Selecciona un producto o servicio…','home.leads':'Gestión de leads','ld.search.ph':'Buscar por ID, nombre, NIF/DNI, email, teléfono, servicio, contacto o notas','ld.new':'+ Nuevo lead','ld.id':'ID lead','ld.proc':'Procedencia','ld.serv':'Servicio','ld.estado':'Estado','ld.cliente':'ID cliente','ld.allestados':'Todos los estados','ld.allproc':'Todas las procedencias','ld.count':'{n} de {m} leads','ld.nomatch':'Ningún lead coincide con la búsqueda.','ld.empty':'Todavía no has guardado ningún lead.','ld.notesl':'Notas','ld.notes.ph':'Notas sobre el lead (opcional)','ld.add':'Añadir lead','ld.edit':'Editar lead','ld.save':'Guardar lead','ld.needname':'Escribe al menos el nombre del lead.','ld.errsave':'No se pudo guardar el lead: ','ld.confirmdel':'¿Eliminar este lead? Esta acción no se puede deshacer.','ld.notes':'Notas del lead','ld.convert':'→ Cliente','ld.convert.t':'Pasar a cliente','ld.confirmconv':'¿Pasar el lead «{n}» a cliente? Se copiarán sus datos a Gestión de clientes con el siguiente ID de cliente libre.','ld.dup':'Ya existe un cliente con el mismo NIF ({c} · {n}). ¿Crear otro cliente igualmente?','ld.created':'Cliente creado: {c}','ld.autodup':'El lead se ha guardado como cliente, pero ya existe un cliente con ese NIF ({c} · {n}) y no se ha creado otro. Puedes crearlo con el botón «→ Cliente».','ld.exportempty':'No hay leads para exportar.','ld.hint':'Al cambiar el estado a «Cliente», sus datos se copian automáticamente a Gestión de clientes con el siguiente ID libre.','ld.est.Contacte':'Contacto','ld.est.Interessat':'Interesado','ld.est.Client':'Cliente','ld.est.Cancel·lat':'Cancelado','ld.proc.Formulari':'Formulario','ld.proc.Contactes':'Contactos','ld.proc.Prospecte':'Prospecto','impl.title':'Importar leads desde Excel','impl.help':'Sube un archivo .xlsx o .csv con una fila por lead y estos títulos en la primera fila: Nombre, Apellidos, Procedencia, Servicio, Estado, NIF/DNI, Dirección, C.P., Municipio, Provincia, Teléfono, Email, Persona de contacto y Notas (valen también en catalán). Solo el nombre es obligatorio; sin estado se usa «Contacto». Los leads con el mismo NIF o email que uno existente se omiten. Importar no crea clientes, aunque el estado sea «Cliente». El archivo de «Exportar a Excel» ya tiene este formato.','impl.sum':'{n} leads nuevos listos para importar.','impl.skip.dup':'{n} omitidos por NIF o email ya existente o repetido.','impl.none':'No hay leads nuevos que importar.','impl.go':'Importar {n} leads','impl.done':'Importación terminada: {ok} leads creados.',
+  'sv.saving':'Guardando…','sv.saved':'Registro guardado','imp.exportempty':'No hay registros para exportar.','dh.title':'Control de horas','dh.sub':'Horas trabajadas por cliente','dh.total':'Total horas','dh.chart':'Total horas por cliente','dh.pie':'Reparto de horas por cliente','dh.list':'Listado de horas por cliente','dh.prod':'Servicios / Productos','dh.none':'No hay horas con estos filtros.','dh.others':'Otros','dh.clientes':'Cliente','m.from':'Remitente: ','home.horas':'Control de horas','hor.search.ph':'Buscar por cliente, producto, fecha o notas','hor.new':'+ Nuevo registro','hor.fecha':'Fecha','hor.cliente':'Cliente','hor.horas':'Horas','hor.prod':'Producto / servicio','hor.tipo':'Tipo','hor.notas':'Notas','hor.allclientes':'Todos los clientes','hor.alltipos':'Todos los tipos','hor.count':'{n} de {m} registros · {h} h','hor.nomatch':'Ningún registro coincide con los filtros.','hor.empty':'Todavía no hay horas registradas.','hor.add':'Añadir registro de horas','hor.edit':'Editar registro de horas','hor.save':'Guardar registro','hor.needhoras':'Indica las horas trabajadas (mayor que 0).','hor.needcli':'Selecciona un cliente.','hor.needprod':'Selecciona un producto o servicio.','hor.needfecha':'Indica la fecha.','hor.errsave':'No se pudo guardar el registro: ','hor.confirmdel':'¿Eliminar este registro de horas? Esta acción no se puede deshacer.','hor.exportempty':'No hay registros para exportar.','hor.notes.ph':'Notas (opcional)','hor.selcli':'Selecciona un cliente…','hor.selprod':'Selecciona un producto o servicio…','home.leads':'Gestión de leads','ld.search.ph':'Buscar por ID, nombre, NIF/DNI, email, teléfono, servicio, contacto o notas','ld.new':'+ Nuevo lead','ld.id':'ID lead','ld.proc':'Procedencia','ld.serv':'Servicio','ld.estado':'Estado','ld.cliente':'ID cliente','ld.allestados':'Todos los estados','ld.allproc':'Todas las procedencias','ld.count':'{n} de {m} leads','ld.nomatch':'Ningún lead coincide con la búsqueda.','ld.empty':'Todavía no has guardado ningún lead.','ld.notesl':'Notas','ld.notes.ph':'Notas sobre el lead (opcional)','ld.add':'Añadir lead','ld.edit':'Editar lead','ld.save':'Guardar lead','ld.needname':'Escribe al menos el nombre del lead.','ld.errsave':'No se pudo guardar el lead: ','ld.confirmdel':'¿Eliminar este lead? Esta acción no se puede deshacer.','ld.notes':'Notas del lead','ld.convert':'→ Cliente','ld.convert.t':'Pasar a cliente','ld.confirmconv':'¿Pasar el lead «{n}» a cliente? Se copiarán sus datos a Gestión de clientes con el siguiente ID de cliente libre.','ld.dup':'Ya existe un cliente con el mismo NIF ({c} · {n}). ¿Crear otro cliente igualmente?','ld.created':'Cliente creado: {c}','ld.autodup':'El lead se ha guardado como cliente, pero ya existe un cliente con ese NIF ({c} · {n}) y no se ha creado otro. Puedes crearlo con el botón «→ Cliente».','ld.exportempty':'No hay leads para exportar.','ld.hint':'Al cambiar el estado a «Cliente», sus datos se copian automáticamente a Gestión de clientes con el siguiente ID libre.','ld.est.Contacto':'Contacto','ld.est.Interesado':'Interesado','ld.est.Cliente':'Cliente','ld.est.Cancelado':'Cancelado','ld.proc.Formulario':'Formulario','ld.proc.Contactos':'Contactos','ld.proc.Prospecto':'Prospecto','impl.title':'Importar leads desde Excel','impl.help':'Sube un archivo .xlsx o .csv con una fila por lead y estos títulos en la primera fila: Nombre, Apellidos, Procedencia, Servicio, Estado, NIF/DNI, Dirección, C.P., Municipio, Provincia, Teléfono, Email, Persona de contacto y Notas (valen también en catalán). Solo el nombre es obligatorio; sin estado se usa «Contacto». Los leads con el mismo NIF o email que uno existente se omiten. Importar no crea clientes, aunque el estado sea «Cliente». El archivo de «Exportar a Excel» ya tiene este formato.','impl.sum':'{n} leads nuevos listos para importar.','impl.skip.dup':'{n} omitidos por NIF o email ya existente o repetido.','impl.none':'No hay leads nuevos que importar.','impl.go':'Importar {n} leads','impl.done':'Importación terminada: {ok} leads creados.',
 
   'cli.search.ph':'Buscar por ID, nombre, NIF/DNI, email, teléfono, contacto o notas','cli.new':'+ Nuevo cliente','cli.import':'📥 Importar desde Excel','cli.export':'📊 Exportar a Excel','cli.count':'{n} de {m} clientes','cli.nomatch':'Ningún cliente coincide con la búsqueda.','cli.exportempty':'No hay clientes para exportar.','btn.cancel2':'Cancelar','btn.close':'Cerrar','imp.title':'Importar clientes desde Excel','imp.help':'Sube un archivo .xlsx o .csv con una fila por cliente y estos títulos en la primera fila: Nombre, Apellidos, NIF/DNI, Dirección, C.P., Municipio, Provincia, Teléfono, Email y % IRPF (valen también en catalán). Solo el nombre es obligatorio. Los clientes cuyo NIF ya exista se omiten. El archivo de «Exportar a Excel» ya tiene este formato.','imp.choose':'Elegir archivo…','imp.tpl':'Descargar plantilla','imp.nolib':'No se pudo cargar la librería de Excel. Comprueba la conexión o usa un archivo .csv.','imp.noheader':'No se ha encontrado la columna del nombre (Nom / Nombre) en la primera fila.','imp.err':'No se pudo leer el archivo: ','imp.sum':'{n} clientes nuevos listos para importar.','imp.skip.noname':'{n} filas sin nombre omitidas.','imp.skip.dup':'{n} omitidas por NIF o email ya existente o repetido.','imp.none':'No hay clientes nuevos que importar.','imp.go':'Importar {n} clientes','imp.progress':'Importando {i} de {n}…','imp.done':'Importación terminada: {ok} clientes creados.','imp.fail':'{f} filas con error. Primer error: ',
   'cli.persona':'Persona de contacto','cli.persona.ph':'Nombre de la persona de contacto (opcional)','cli.persona.save':'Guardar','cli.notes.ph':'Notas sobre el cliente (opcional)','cli.notes':'Notas del cliente','cli.notes.save':'Guardar notas','cli.id':'ID cliente',
@@ -1065,7 +1065,7 @@ es: {
   'dash.topcli':'Clientes con más facturación','dash.topprod':'Productos y servicios más vendidos','dash.estado':'Estado de las facturas','dash.nofac':'Aún no hay facturas emitidas.',
   'dash.presp':'Presupuestos por responder','dash.sindesc':'(sin descripción)','dash.ud':' ud.',
   'tipo.Presupuesto':'Presupuesto','tipo.Factura':'Factura','tipo.Rectificativa':'Rectificativa',
-  'flt.estado':'Estado','st.Esborrany':'Borrador','st.Emesa':'Emitida','st.Pendent de cobrar':'Pendiente de cobro','st.Cobrada':'Cobrada','st.Anul·lada':'Anulada','st.Rebut':'Recibido','st.Acceptat':'Aceptado','st.Rebutjat':'Rechazado',
+  'flt.estado':'Estado','st.Borrador':'Borrador','st.Emitida':'Emitida','st.Pendiente de cobro':'Pendiente de cobro','st.Cobrada':'Cobrada','st.Anulada':'Anulada','st.Recibido':'Recibido','st.Aceptado':'Aceptado','st.Rechazado':'Rechazado',
   'pdf.PRES':'PRESUPUESTO','pdf.FAC':'FACTURA','pdf.RECT':'FACTURA RECTIFICATIVA','pdf.fecha':'Fecha: ','pdf.valid':'Válido hasta: ','pdf.venc':'Vencimiento: ',
   'pdf.desc':'DESCRIPCIÓN','pdf.qty':'CANT.','pdf.price':'PRECIO','pdf.imp':'IMPORTE','pdf.notas':'NOTAS',
   'pdf.rectnota1':'Factura rectificativa de la factura ','pdf.rectnota2':'. Motivo: ',
@@ -1101,7 +1101,7 @@ ca: {
   'emp.badiban':'L\'IBAN no és correcte: revisa els dígits.',
   'emp.bademail':'L\'email no és correcte.',
   'emp.needed':'Abans de desar documents, completa les dades de la teva empresa.',
-  'ld.proc.Recomanació':'Recomanació',
+  'ld.proc.Recomendación':'Recomanació',
   'loading':'Carregant dades del Sheet…','err.connect':'No s\'ha pogut connectar amb el Sheet: ',
   'home.title':'Menys paperassa, més temps pel teu negoci.','home.desc':'Pressupostos i factures en PDF en un clic, amb clients i serveis sempre a mà. I l\'IVA i l\'IRPF de cada trimestre, ordenats i a la vista.',
   'home.nuevo':'Nou document','home.historial':'Històric','home.clientes':'Gestió de clients',
@@ -1139,7 +1139,7 @@ ca: {
   'cli.empty':'Encara no has desat cap client.',
   'sel.clients':'Clients','sel.leads':'Leads','em.lead.conv':'Aquest pressupost és d\'un lead («{c}»). Per emetre la factura es convertirà en client. Continuar?','em.lead.dup':'Ja existeix el client «{c}» ({id}) amb el mateix NIF que el lead. Utilitzar aquest client per a la factura?','em.lead.err':'No s\'ha pogut convertir el lead en client: ',
   'dc.title':'Dades del client obligatòries','dc.intro':'Per emetre la factura, el client «{c}» ha de tenir NIF, adreça, C.P., municipi i província. Completa-les per continuar.','dc.save':'Desar i emetre factura','dc.missing':'Omple tots els camps obligatoris: ','dc.err':'No s\'han pogut desar les dades del client: ',
-  'sv.saving':'Desant…','sv.saved':'Registre desat','imp.exportempty':'No hi ha registres per exportar.','dh.title':'Control d\'hores','dh.sub':'Hores treballades per client','dh.total':'Total hores','dh.chart':'Total hores per client','dh.pie':'Repartiment d\'hores per client','dh.list':'Llistat d\'hores per client','dh.prod':'Serveis / Productes','dh.none':'No hi ha hores amb aquests filtres.','dh.others':'Altres','dh.clientes':'Client','m.from':'Remitent: ','home.horas':'Control d\'hores','hor.search.ph':'Cercar per client, producte, data o notes','hor.new':'+ Nou registre','hor.fecha':'Data','hor.cliente':'Client','hor.horas':'Hores','hor.prod':'Producte / servei','hor.tipo':'Tipus','hor.notas':'Notes','hor.allclientes':'Tots els clients','hor.alltipos':'Tots els tipus','hor.count':'{n} de {m} registres · {h} h','hor.nomatch':'Cap registre coincideix amb els filtres.','hor.empty':'Encara no hi ha hores registrades.','hor.add':'Afegir registre d\'hores','hor.edit':'Editar registre d\'hores','hor.save':'Desar registre','hor.needhoras':'Indica les hores treballades (més grans que 0).','hor.needcli':'Selecciona un client.','hor.needprod':'Selecciona un producte o servei.','hor.needfecha':'Indica la data.','hor.errsave':'No s\'ha pogut desar el registre: ','hor.confirmdel':'Vols eliminar aquest registre d\'hores? Aquesta acció no es pot desfer.','hor.exportempty':'No hi ha registres per exportar.','hor.notes.ph':'Notes (opcional)','hor.selcli':'Selecciona un client…','hor.selprod':'Selecciona un producte o servei…','home.leads':'Gestió de leads','ld.search.ph':'Cercar per ID, nom, NIF/DNI, email, telèfon, servei, contacte o notes','ld.new':'+ Nou lead','ld.id':'ID lead','ld.proc':'Procedència','ld.serv':'Servei','ld.estado':'Estat','ld.cliente':'ID client','ld.allestados':'Tots els estats','ld.allproc':'Totes les procedències','ld.count':'{n} de {m} leads','ld.nomatch':'Cap lead coincideix amb la cerca.','ld.empty':'Encara no has desat cap lead.','ld.notesl':'Notes','ld.notes.ph':'Notes sobre el lead (opcional)','ld.add':'Afegir lead','ld.edit':'Editar lead','ld.save':'Desar lead','ld.needname':'Escriu com a mínim el nom del lead.','ld.errsave':'No s\'ha pogut desar el lead: ','ld.confirmdel':'Vols eliminar aquest lead? Aquesta acció no es pot desfer.','ld.notes':'Notes del lead','ld.convert':'→ Client','ld.convert.t':'Passar a client','ld.confirmconv':'Vols passar el lead «{n}» a client? Es copiaran les seves dades a Gestió de clients amb el següent ID de client lliure.','ld.dup':'Ja existeix un client amb el mateix NIF ({c} · {n}). Vols crear-ne un altre igualment?','ld.created':'Client creat: {c}','ld.autodup':'El lead s\'ha desat com a client, però ja existeix un client amb aquest NIF ({c} · {n}) i no se n\'ha creat un altre. El pots crear amb el botó «→ Client».','ld.exportempty':'No hi ha leads per exportar.','ld.hint':'En canviar l\'estat a «Client», les seves dades es copien automàticament a Gestió de clients amb el següent ID lliure.','ld.est.Contacte':'Contacte','ld.est.Interessat':'Interessat','ld.est.Client':'Client','ld.est.Cancel·lat':'Cancel·lat','ld.proc.Formulari':'Formulari','ld.proc.Contactes':'Contactes','ld.proc.Prospecte':'Prospecte','impl.title':'Importar leads des d\'Excel','impl.help':'Puja un fitxer .xlsx o .csv amb una fila per lead i aquests títols a la primera fila: Nom, Cognoms, Procedència, Servei, Estat, NIF/DNI, Adreça, C.P., Municipi, Província, Telèfon, Email, Persona de contacte i Notes (també valen en castellà). Només el nom és obligatori; sense estat s\'usa «Contacte». Els leads amb el mateix NIF o email que un d\'existent s\'ometen. Importar no crea clients, encara que l\'estat sigui «Client». El fitxer d\'«Exportar a Excel» ja té aquest format.','impl.sum':'{n} leads nous a punt per importar.','impl.skip.dup':'{n} omesos per NIF o email ja existent o repetit.','impl.none':'No hi ha leads nous per importar.','impl.go':'Importar {n} leads','impl.done':'Importació acabada: {ok} leads creats.',
+  'sv.saving':'Desant…','sv.saved':'Registre desat','imp.exportempty':'No hi ha registres per exportar.','dh.title':'Control d\'hores','dh.sub':'Hores treballades per client','dh.total':'Total hores','dh.chart':'Total hores per client','dh.pie':'Repartiment d\'hores per client','dh.list':'Llistat d\'hores per client','dh.prod':'Serveis / Productes','dh.none':'No hi ha hores amb aquests filtres.','dh.others':'Altres','dh.clientes':'Client','m.from':'Remitent: ','home.horas':'Control d\'hores','hor.search.ph':'Cercar per client, producte, data o notes','hor.new':'+ Nou registre','hor.fecha':'Data','hor.cliente':'Client','hor.horas':'Hores','hor.prod':'Producte / servei','hor.tipo':'Tipus','hor.notas':'Notes','hor.allclientes':'Tots els clients','hor.alltipos':'Tots els tipus','hor.count':'{n} de {m} registres · {h} h','hor.nomatch':'Cap registre coincideix amb els filtres.','hor.empty':'Encara no hi ha hores registrades.','hor.add':'Afegir registre d\'hores','hor.edit':'Editar registre d\'hores','hor.save':'Desar registre','hor.needhoras':'Indica les hores treballades (més grans que 0).','hor.needcli':'Selecciona un client.','hor.needprod':'Selecciona un producte o servei.','hor.needfecha':'Indica la data.','hor.errsave':'No s\'ha pogut desar el registre: ','hor.confirmdel':'Vols eliminar aquest registre d\'hores? Aquesta acció no es pot desfer.','hor.exportempty':'No hi ha registres per exportar.','hor.notes.ph':'Notes (opcional)','hor.selcli':'Selecciona un client…','hor.selprod':'Selecciona un producte o servei…','home.leads':'Gestió de leads','ld.search.ph':'Cercar per ID, nom, NIF/DNI, email, telèfon, servei, contacte o notes','ld.new':'+ Nou lead','ld.id':'ID lead','ld.proc':'Procedència','ld.serv':'Servei','ld.estado':'Estat','ld.cliente':'ID client','ld.allestados':'Tots els estats','ld.allproc':'Totes les procedències','ld.count':'{n} de {m} leads','ld.nomatch':'Cap lead coincideix amb la cerca.','ld.empty':'Encara no has desat cap lead.','ld.notesl':'Notes','ld.notes.ph':'Notes sobre el lead (opcional)','ld.add':'Afegir lead','ld.edit':'Editar lead','ld.save':'Desar lead','ld.needname':'Escriu com a mínim el nom del lead.','ld.errsave':'No s\'ha pogut desar el lead: ','ld.confirmdel':'Vols eliminar aquest lead? Aquesta acció no es pot desfer.','ld.notes':'Notes del lead','ld.convert':'→ Client','ld.convert.t':'Passar a client','ld.confirmconv':'Vols passar el lead «{n}» a client? Es copiaran les seves dades a Gestió de clients amb el següent ID de client lliure.','ld.dup':'Ja existeix un client amb el mateix NIF ({c} · {n}). Vols crear-ne un altre igualment?','ld.created':'Client creat: {c}','ld.autodup':'El lead s\'ha desat com a client, però ja existeix un client amb aquest NIF ({c} · {n}) i no se n\'ha creat un altre. El pots crear amb el botó «→ Client».','ld.exportempty':'No hi ha leads per exportar.','ld.hint':'En canviar l\'estat a «Client», les seves dades es copien automàticament a Gestió de clients amb el següent ID lliure.','ld.est.Contacto':'Contacte','ld.est.Interesado':'Interessat','ld.est.Cliente':'Client','ld.est.Cancelado':'Cancel·lat','ld.proc.Formulario':'Formulari','ld.proc.Contactos':'Contactes','ld.proc.Prospecto':'Prospecte','impl.title':'Importar leads des d\'Excel','impl.help':'Puja un fitxer .xlsx o .csv amb una fila per lead i aquests títols a la primera fila: Nom, Cognoms, Procedència, Servei, Estat, NIF/DNI, Adreça, C.P., Municipi, Província, Telèfon, Email, Persona de contacte i Notes (també valen en castellà). Només el nom és obligatori; sense estat s\'usa «Contacte». Els leads amb el mateix NIF o email que un d\'existent s\'ometen. Importar no crea clients, encara que l\'estat sigui «Client». El fitxer d\'«Exportar a Excel» ja té aquest format.','impl.sum':'{n} leads nous a punt per importar.','impl.skip.dup':'{n} omesos per NIF o email ja existent o repetit.','impl.none':'No hi ha leads nous per importar.','impl.go':'Importar {n} leads','impl.done':'Importació acabada: {ok} leads creats.',
 
   'cli.search.ph':'Cercar per ID, nom, NIF/DNI, email, telèfon, contacte o notes','cli.new':'+ Nou client','cli.import':'📥 Importar des d\'Excel','cli.export':'📊 Exportar a Excel','cli.count':'{n} de {m} clients','cli.nomatch':'Cap client coincideix amb la cerca.','cli.exportempty':'No hi ha clients per exportar.','btn.cancel2':'Cancel·lar','btn.close':'Tancar','imp.title':'Importar clients des d\'Excel','imp.help':'Puja un fitxer .xlsx o .csv amb una fila per client i aquests títols a la primera fila: Nom, Cognoms, NIF/DNI, Adreça, C.P., Municipi, Província, Telèfon, Email i % IRPF (també valen en castellà). Només el nom és obligatori. Els clients amb un NIF que ja existeix s\'ometen. El fitxer d\'«Exportar a Excel» ja té aquest format.','imp.choose':'Triar fitxer…','imp.tpl':'Descarregar plantilla','imp.nolib':'No s\'ha pogut carregar la llibreria d\'Excel. Comprova la connexió o fes servir un fitxer .csv.','imp.noheader':'No s\'ha trobat la columna del nom (Nom / Nombre) a la primera fila.','imp.err':'No s\'ha pogut llegir el fitxer: ','imp.sum':'{n} clients nous a punt per importar.','imp.skip.noname':'{n} files sense nom omeses.','imp.skip.dup':'{n} omeses per NIF o email ja existent o repetit.','imp.none':'No hi ha clients nous per importar.','imp.go':'Importar {n} clients','imp.progress':'Important {i} de {n}…','imp.done':'Importació acabada: {ok} clients creats.','imp.fail':'{f} files amb error. Primer error: ',
   'cli.persona':'Persona de contacte','cli.persona.ph':'Nom de la persona de contacte (opcional)','cli.persona.save':'Desar','cli.notes.ph':'Notes sobre el client (opcional)','cli.notes':'Notes del client','cli.notes.save':'Desar notes','cli.id':'ID client',
@@ -1167,7 +1167,7 @@ ca: {
   'dash.topcli':'Clients amb més facturació','dash.topprod':'Productes i serveis més venuts','dash.estado':'Estat de les factures','dash.nofac':'Encara no hi ha factures emeses.',
   'dash.presp':'Pressupostos per respondre','dash.sindesc':'(sense descripció)','dash.ud':' ut.',
   'tipo.Presupuesto':'Pressupost','tipo.Factura':'Factura','tipo.Rectificativa':'Rectificativa',
-  'flt.estado':'Estat','st.Esborrany':'Esborrany','st.Emesa':'Emesa','st.Pendent de cobrar':'Pendent de cobrar','st.Cobrada':'Cobrada','st.Anul·lada':'Anul·lada','st.Rebut':'Rebut','st.Acceptat':'Acceptat','st.Rebutjat':'Rebutjat',
+  'flt.estado':'Estat','st.Borrador':'Esborrany','st.Emitida':'Emesa','st.Pendiente de cobro':'Pendent de cobrar','st.Cobrada':'Cobrada','st.Anulada':'Anul·lada','st.Recibido':'Rebut','st.Aceptado':'Acceptat','st.Rechazado':'Rebutjat',
   'pdf.PRES':'PRESSUPOST','pdf.FAC':'FACTURA','pdf.RECT':'FACTURA RECTIFICATIVA','pdf.fecha':'Data: ','pdf.valid':'Vàlid fins: ','pdf.venc':'Venciment: ',
   'pdf.desc':'DESCRIPCIÓ','pdf.qty':'QUANT.','pdf.price':'PREU','pdf.imp':'IMPORT','pdf.notas':'NOTES',
   'pdf.rectnota1':'Factura rectificativa de la factura ','pdf.rectnota2':'. Motiu: ',
@@ -1218,10 +1218,10 @@ let leads = [];
 let horas = [];
 let editingHoraId = null;
 let editingLeadId = null;
-let LEAD_ESTADOS = ['Contacte','Interessat','Client','Cancel·lat'];
-let LEAD_PROC = ['Formulari','Recomanació','Contactes','Prospecte'];
-let ESTADOS_FACTURA = ['Esborrany','Emesa','Pendent de cobrar','Cobrada','Anul·lada'];
-let ESTADOS_PRESUPUESTO = ['Esborrany','Rebut','Acceptat','Rebutjat'];
+let LEAD_ESTADOS = ['Contacto','Interesado','Cliente','Cancelado'];
+let LEAD_PROC = ['Formulario','Recomendación','Contactos','Prospecto'];
+let ESTADOS_FACTURA = ['Borrador','Emitida','Pendiente de cobro','Cobrada','Anulada'];
+let ESTADOS_PRESUPUESTO = ['Borrador','Recibido','Aceptado','Rechazado'];
 function todayISO(offsetDays){
   const d = new Date(); d.setDate(d.getDate() + (offsetDays||0));
   const m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
@@ -1276,9 +1276,9 @@ function applyData(data){
     total:Number(d.Total)||0, estado:d.Estado, enviada:d.Enviada, notas:d.Notas||'',
     presupuestoRef:d.PresupuestoRef||'', facturaRef:d.FacturaRef||'', facturaRectificada:d.FacturaRectificada||'', motivo:d.Motivo||'', urlPdf:d.UrlPdf||''
   }));
-  const mapImp = (arr, kPct, kImp) => (arr||[]).map(x => ({idFactura:x.ID_Factura, fecha:x.Data, trimestre:Number(String(x.Trimestre).replace(/\D/g,''))||'', pct:pctNorm(x[kPct]), importe:parseNum(x[kImp])}));
-  ivaHistorico = mapImp(data.ivaHistorico, '% IVA', 'Import IVA');
-  irpfHistorico = mapImp(data.irpfHistorico, '% IRPF', 'Import IRPF');
+  const mapImp = (arr, kPct, kImp) => (arr||[]).map(x => ({idFactura:x.ID_Factura, fecha:x.Fecha, trimestre:Number(String(x.Trimestre).replace(/\D/g,''))||'', pct:pctNorm(x[kPct]), importe:parseNum(x[kImp])}));
+  ivaHistorico = mapImp(data.ivaHistorico, '% IVA', 'Importe IVA');
+  irpfHistorico = mapImp(data.irpfHistorico, '% IRPF', 'Importe IRPF');
   renderClientSelect(); renderProductSelect(); renderClientsTable(); renderLeadsTable(); renderProductsTable(); renderHorasTable(); renderPresupuestoList();
   renderHistorial(); renderDashboard(); renderIVA(); renderIRPF(); renderTotalsAndAmounts();
 }
@@ -1706,7 +1706,7 @@ function exportarClientesExcel(){
   const rows = list.map(c => [c.nom||'', c.nif||'', c.direccion||'', c.cp||'', c.municipio||'', c.provincia||'', c.telefono||'', c.email||'', Number(c.irpf)||0]);
   descargarAoa([clientesCabecera()].concat(rows), 'Clientes' + (filtrando ? '_filtro' : '') + '_' + todayISO(0), t('home.clientes').slice(0,31).replace(/[\\\/?*\[\]:]/g,''));
 }
-function descargarPlantillaClientes(){ descargarAoa([clientesCabecera()], 'Plantilla_Clientes', 'Clients'); }
+function descargarPlantillaClientes(){ descargarAoa([clientesCabecera()], 'Plantilla_Clientes', 'Clientes'); }
 /* ---- importar desde Excel / CSV ---- */
 const IMP_MAP = {
   nom:['nom','nombre','name','nomempresa','nombreempresa','razonsocial','empresa','nomraosocial','nombrerazonsocial'],
@@ -1861,10 +1861,10 @@ async function confirmarImportClientes(){
   alert(msg);
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape'){ cerrarDatosFact(false); closeClienteModal(); closeImportModal(); closeNotas(); closeContacto(); closeProductoModal(); closeImportProd(); closeLeadModal(); closeLeadCampo(); closeImportLead(); closeHoraModal(); } });
-function tipoProdLabel(tp){ return tp==='Formació' ? t('prod.t.formacio') : t('prod.t.servei'); }
+function tipoProdLabel(tp){ return tp==='Formación' ? t('prod.t.formacio') : t('prod.t.servei'); }
 function refreshFiltroTipoProd(){
   const sel = document.getElementById('productoFiltroTipo'); const prev = sel.value;
-  sel.innerHTML = '<option value="">' + escapeHtml(t('prod.alltypes')) + '</option><option value="Servei">' + escapeHtml(t('prod.t.servei')) + '</option><option value="Formació">' + escapeHtml(t('prod.t.formacio')) + '</option>';
+  sel.innerHTML = '<option value="">' + escapeHtml(t('prod.alltypes')) + '</option><option value="Servicio">' + escapeHtml(t('prod.t.servei')) + '</option><option value="Formación">' + escapeHtml(t('prod.t.formacio')) + '</option>';
   sel.value = prev;
 }
 function getProductosFiltrados(){
@@ -1903,7 +1903,7 @@ function editProducto(id){
   const p = products.find(x => String(x.id) === String(id)); if(!p) return;
   editingProductoId = p.id;
   document.getElementById('newProductoNombre').value = p.nombre||'';
-  document.getElementById('newProductoTipo').value = p.tipo||'Servei';
+  document.getElementById('newProductoTipo').value = p.tipo||'Servicio';
   document.getElementById('newProductoPrecio').value = p.precio||0;
   document.getElementById('newProductoIVA').value = p.iva;
   renderProductoFormTexts();
@@ -1912,7 +1912,7 @@ function editProducto(id){
 function cancelProductoEdit(keepOpen){
   editingProductoId = null;
   document.getElementById('newProductoNombre').value = '';
-  document.getElementById('newProductoTipo').value = 'Servei';
+  document.getElementById('newProductoTipo').value = 'Servicio';
   document.getElementById('newProductoPrecio').value = '0';
   document.getElementById('newProductoIVA').value = '21';
   renderProductoFormTexts();
@@ -1945,7 +1945,7 @@ function exportarProductosExcel(){
   const rows = list.map(p => [p.nombre||'', tipoProdLabel(p.tipo), Number(p.precio)||0, Number(p.iva)||0]);
   descargarAoa([productosCabecera()].concat(rows), 'Productos' + (filtrando ? '_filtro' : '') + '_' + todayISO(0), t('home.productos').slice(0,31).replace(/[\\\/?*\[\]:]/g,''), [34,14,12,8]);
 }
-function descargarPlantillaProductos(){ descargarAoa([productosCabecera()], 'Plantilla_Productos', 'Productes', [34,14,12,8]); }
+function descargarPlantillaProductos(){ descargarAoa([productosCabecera()], 'Plantilla_Productos', 'Productos', [34,14,12,8]); }
 /* ---- importar ---- */
 const IMPP_MAP = {
   nombre:['nom','nombre','name','servei','servicio','producte','producto','serveiproducte','descripcio','descripcion'],
@@ -1998,7 +1998,7 @@ function parseIvaImport(v){
   const n = parseFloat(s.replace('%','').replace(',','.')); if(isNaN(n)) return 21;
   return Math.round(((s.indexOf('%') === -1 && n > 0 && n < 1) ? n*100 : n)*100)/100;
 }
-function parseTipoImport(v){ const k = normKey(v); return (k === 'formacio' || k === 'formacion' || k === 'training') ? 'Formació' : 'Servei'; }
+function parseTipoImport(v){ const k = normKey(v); return (k === 'formacio' || k === 'formacion' || k === 'training') ? 'Formación' : 'Servicio'; }
 function prepararImportProd(aoa){
   const rowsAll = (aoa||[]).filter(r => r && r.some(c => String(c==null?'':c).trim() !== ''));
   if(!rowsAll.length) return mostrarImppError(t('imp.noheader'));
@@ -2062,7 +2062,7 @@ function refreshHorasSelects(){
   sc.innerHTML = '<option value="">' + escapeHtml(t('hor.allclientes')) + '</option>' + lista.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}</option>`).join('');
   sc.value = lista.some(c => c.id === prevC) ? prevC : '';
   const st = document.getElementById('horaFiltroTipo'), prevT = st.value;
-  st.innerHTML = '<option value="">' + escapeHtml(t('hor.alltipos')) + '</option><option value="Servei">' + escapeHtml(t('prod.t.servei')) + '</option><option value="Formació">' + escapeHtml(t('prod.t.formacio')) + '</option>';
+  st.innerHTML = '<option value="">' + escapeHtml(t('hor.alltipos')) + '</option><option value="Servicio">' + escapeHtml(t('prod.t.servei')) + '</option><option value="Formación">' + escapeHtml(t('prod.t.formacio')) + '</option>';
   st.value = prevT;
   // desplegables de la ventana de alta
   const fc = document.getElementById('newHoraCliente'), fp = document.getElementById('newHoraProducto');
@@ -2172,7 +2172,7 @@ function exportarHorasExcel(){
 
 /* ================= LEADS ================= */
 function leadLabel(kind, v){ const k = 'ld.' + kind + '.' + v; return (I18N[LANG][k] !== undefined) ? I18N[LANG][k] : v; }
-function leadBadgeClase(e){ return e==='Client' ? 'ld-client' : e==='Interessat' ? 'ld-interessat' : e==='Cancel·lat' ? 'ld-cancel' : 'ld-contacte'; }
+function leadBadgeClase(e){ return e==='Cliente' ? 'ld-client' : e==='Interesado' ? 'ld-interessat' : e==='Cancelado' ? 'ld-cancel' : 'ld-contacte'; }
 function leadEstadosLista(){ const a = LEAD_ESTADOS.slice(); leads.forEach(l => { if(l.estat && a.indexOf(l.estat) < 0) a.push(l.estat); }); return a; }
 function leadProcLista(){ const a = LEAD_PROC.slice(); leads.forEach(l => { if(l.proc && a.indexOf(l.proc) < 0) a.push(l.proc); }); return a; }
 function rellenarSelectLead(id, valores, kind, primera){
@@ -2223,7 +2223,7 @@ function renderLeadsTable(){
       <td>${escapeHtml(l.nif)}</td><td title="${escapeHtml(l.direccion)}">${escapeHtml(l.direccion)}</td><td>${escapeHtml(l.cp)}</td><td>${escapeHtml(l.municipio)}</td><td>${escapeHtml(l.provincia)}</td>
       <td>${escapeHtml(l.telefono)}</td><td title="${escapeHtml(l.email)}">${escapeHtml(l.email)}</td><td style="color:var(--navy-soft);">${escapeHtml(l.idCliente)}</td>
       <td>${conv}
-        <button class="edit-btn" onclick="abrirLeadCampo('${l.id}','Persona contacte')" title="${escapeHtml(l.persona || t('cli.persona'))}" style="${l.persona?'color:var(--orange);font-weight:700;':''}">👤</button>
+        <button class="edit-btn" onclick="abrirLeadCampo('${l.id}','Persona de contacto')" title="${escapeHtml(l.persona || t('cli.persona'))}" style="${l.persona?'color:var(--orange);font-weight:700;':''}">👤</button>
         <button class="edit-btn" onclick="abrirLeadCampo('${l.id}','Notas')" title="${escapeHtml(t('ld.notes'))}" style="${l.notas?'color:var(--orange);font-weight:700;':''}">📝</button>
         <button class="edit-btn" onclick="editLead('${l.id}')" title="Editar">✎</button>
         <button class="rm-btn" onclick="deleteLead('${l.id}', this)" title="Eliminar">✕</button>
@@ -2244,7 +2244,7 @@ function nuevoLead(){
   editingLeadId = null; refreshLeadSelects();
   LEAD_TXT.forEach(id => document.getElementById(id).value = '');
   document.getElementById('newLeadProc').value = '';
-  document.getElementById('newLeadEstat').value = LEAD_ESTADOS[0] || 'Contacte';
+  document.getElementById('newLeadEstat').value = LEAD_ESTADOS[0] || 'Contacto';
   renderLeadFormTexts(); openLeadModal();
 }
 function editLead(id){
@@ -2343,8 +2343,8 @@ const IMPL_MAP = {
   persona:['personacontacte','personadecontacto','personadecontacte','contacto','contacte'],
   notas:['notas','notes','observaciones','comentarios']
 };
-const IMPL_EST = {contacte:'Contacte',contacto:'Contacte',interessat:'Interessat',interesado:'Interessat',client:'Client',cliente:'Client',cancellat:'Cancel·lat',cancelado:'Cancel·lat'};
-const IMPL_PROC = {formulari:'Formulari',formulario:'Formulari',contactes:'Contactes',contactos:'Contactes',prospecte:'Prospecte',prospecto:'Prospecte',recomanacio:'Recomanació',recomendacion:'Recomanació'};
+const IMPL_EST = {contacte:'Contacto',contacto:'Contacto',interessat:'Interesado',interesado:'Interesado',client:'Cliente',cliente:'Cliente',cancellat:'Cancelado',cancelado:'Cancelado'};
+const IMPL_PROC = {formulari:'Formulario',formulario:'Formulario',contactes:'Contactos',contactos:'Contactos',prospecte:'Prospecto',prospecto:'Prospecto',recomanacio:'Recomendación',recomendacion:'Recomendación'};
 let importLeadPend = [];
 function openImportLead(){ document.getElementById('overlayImportLead').classList.add('open'); }
 function closeImportLead(){ document.getElementById('overlayImportLead').classList.remove('open'); }
@@ -2394,7 +2394,7 @@ function prepararImportLeads(aoa){
     if((nif && nifs.has(nif)) || (mail && mails.has(mail))){ dup++; return; }
     if(nif) nifs.add(nif); if(mail) mails.add(mail);
     let cp = g(r,'cp'); if(/^\d{4}$/.test(cp)) cp = '0' + cp;
-    const est = IMPL_EST[normKey(g(r,'estat'))] || g(r,'estat') || 'Contacte', proc = IMPL_PROC[normKey(g(r,'proc'))] || g(r,'proc');
+    const est = IMPL_EST[normKey(g(r,'estat'))] || g(r,'estat') || 'Contacto', proc = IMPL_PROC[normKey(g(r,'proc'))] || g(r,'proc');
     ok.push({Nom:(nom + ' ' + g(r,'cognoms')).trim(), Procedencia:proc, Servei:g(r,'servei'), Estat:est, NIF:g(r,'nif'), Direccion:g(r,'direccion'), CP:cp, Municipio:g(r,'municipio'),
       Provincia:g(r,'provincia'), Telefono:g(r,'telefono'), Email:g(r,'email'), Persona:g(r,'persona'), Notas:g(r,'notas'), NoConvertir:true});
   });
@@ -2503,7 +2503,7 @@ function getHistorialList(){
   list.sort(cmp);
   return list;
 }
-const ESTADO_CLASE = {'Esborrany':'st-borrador','Emesa':'st-emitida','Pendent de cobrar':'st-pendiente','Cobrada':'st-cobrada','Anul·lada':'st-anulada','Rebut':'st-emitida','Acceptat':'st-cobrada','Rebutjat':'st-pendiente'};
+const ESTADO_CLASE = {'Borrador':'st-borrador','Emitida':'st-emitida','Pendiente de cobro':'st-pendiente','Cobrada':'st-cobrada','Anulada':'st-anulada','Recibido':'st-emitida','Aceptado':'st-cobrada','Rechazado':'st-pendiente'};
 function estadoClase(e){ return ESTADO_CLASE[e] || ''; }
 function refreshFiltroEstado(){
   const sel = document.getElementById('filtroEstado'); const prev = sel.value;
@@ -2649,7 +2649,7 @@ async function emitirDesdePresupuesto(numero){
   const p = documentos.find(x => x.tipo === 'Presupuesto' && String(x.numero) === String(numero));
   if(!p || p.facturaRef) return;
   if(empresaFaltan().length){ alert(t('emp.needed')); showPage('empresa'); return; }
-  if(!confirm(t('hist.emitir.confirm').split('{n}').join(numero).split('{st}').join(stLabel('Acceptat')))) return;
+  if(!confirm(t('hist.emitir.confirm').split('{n}').join(numero).split('{st}').join(stLabel('Aceptado')))) return;
   /* el cliente debe tener NIF, dirección, C.P., municipio y provincia; si no, se obliga a completarlos */
   let clienteId = p.clienteId;
   if(/^LEAD-/i.test(String(clienteId))){
@@ -2682,7 +2682,7 @@ async function emitirDesdePresupuesto(numero){
   try{
     const res = await runServer('guardarDocumento', payload);
     await refreshAfterWrite();
-    let msg = t('hist.emitir.ok').split('{f}').join(res.numero).split('{n}').join(numero).split('{st}').join(stLabel('Acceptat')) + ' (' + eur(res.total) + ').';
+    let msg = t('hist.emitir.ok').split('{f}').join(res.numero).split('{n}').join(numero).split('{st}').join(stLabel('Aceptado')) + ' (' + eur(res.total) + ').';
     const f = documentos.find(x => String(x.numero) === String(res.numero));
     if(f){
       try{ await pdfDescargarYGuardar(f, true); msg += t('sv.pdfok'); }
@@ -2757,11 +2757,11 @@ function renderDashboard(){
   if(cur && clients.some(c => String(c.id) === String(cur))) selC.value = cur;
   const cli = selC.value, desde = document.getElementById('dashDesde').value, hasta = document.getElementById('dashHasta').value;
   const filtro = d => (!cli || String(d.clienteId) === String(cli)) && (!desde || (d.fecha && d.fecha >= desde)) && (!hasta || (d.fecha && d.fecha <= hasta));
-  const activos = documentos.filter(d => d.estado !== 'Anul·lada' && filtro(d));
-  const facturas = activos.filter(d => esFactura(d) && d.estado !== 'Esborrany');
+  const activos = documentos.filter(d => d.estado !== 'Anulada' && filtro(d));
+  const facturas = activos.filter(d => esFactura(d) && d.estado !== 'Borrador');
   const sum = k => round2(facturas.reduce((s,d) => s + (Number(d[k])||0), 0));
-  const pendientes = facturas.filter(d => d.estado === 'Pendent de cobrar' || d.estado === 'Emesa');
-  const presupuestosPend = activos.filter(d => d.tipo === 'Presupuesto' && !['Acceptat','Rebutjat'].includes(d.estado));
+  const pendientes = facturas.filter(d => d.estado === 'Pendiente de cobro' || d.estado === 'Emitida');
+  const presupuestosPend = activos.filter(d => d.tipo === 'Presupuesto' && !['Aceptado','Rechazado'].includes(d.estado));
   document.getElementById('statGrid').innerHTML = `
     <div class="stat-card k-base"><div class="label">${t('dash.base')}</div><div class="value">${eur(sum('subtotal'))}</div></div>
     <div class="stat-card k-iva"><div class="label">${t('dash.iva')}</div><div class="value">${eur(sum('iva'))}</div></div>
@@ -2796,7 +2796,7 @@ function renderDashboard(){
   const topProductos = Object.entries(porProducto).filter(([k,v]) => v.importe > 0).sort((a,b)=>b[1].importe-a[1].importe).slice(0,6);
   renderBars('chartProductos', 'chartProductosEmpty', topProductos.map(([label,v]) => ({label, value:v.importe, display: eur(v.importe) + ' · ' + v.qty + t('dash.ud')})), true);
   const porEstado = {};
-  ESTADOS_FACTURA.filter(e => e !== 'Esborrany' && e !== 'Anul·lada').forEach(e => porEstado[e] = 0);
+  ESTADOS_FACTURA.filter(e => e !== 'Borrador' && e !== 'Anulada').forEach(e => porEstado[e] = 0);
   facturas.forEach(d => { porEstado[d.estado] = (porEstado[d.estado]||0) + d.total; });
   renderBars('chartEstados', null, Object.entries(porEstado).map(([label,val]) => ({label: stLabel(label), value:Math.max(val,0), display:eur(val)})), true);
   renderDashHoras();
