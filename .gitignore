@@ -1,0 +1,6 @@
+node_modules/
+publico/
+.clasp.json
+.env
+*.xlsx
+*.pdf

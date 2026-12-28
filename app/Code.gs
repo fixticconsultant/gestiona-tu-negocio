@@ -1,0 +1,1170 @@
+/**
+ * Gestiona tu negocio · Presupuestos, facturas, clientes, horas, IVA e IRPF
+ * Backend de Apps Script. Vive dentro de una hoja de cálculo de Google del
+ * propio usuario (Extensiones > Apps Script) y guarda ahí todos los datos.
+ *
+ * No hay ningún dato de empresa en el código: nombre, NIF, dirección, IBAN,
+ * Bizum y logotipo se editan en la app ("Mi empresa") y se guardan en la
+ * pestaña "Empresa" de esa hoja. Las pestañas que falten se crean solas.
+ * Las columnas se buscan por CABECERA (fila 1), no por letra.
+ *
+ * REGLAS DE CONGELACIÓN
+ *  - Al emitir un documento se COPIAN al Sheet como valores fijos: precio,
+ *    IVA y descuento de cada línea, el % de IRPF, los datos del cliente
+ *    (nombre, NIF, dirección), los del emisor (nombre, NIF, dirección, IBAN y
+ *    Bizum, en facturas) y los importes. No hay fórmulas en facturas.
+ *  - Cambiar después el precio de un producto, el IVA actual o el % de IRPF de
+ *    un cliente NO modifica ningún documento ya emitido.
+ *  - Una factura emitida no se edita. Solo cambian su estado, "Enviada" y los
+ *    comentarios. Para corregirla se emite una rectificativa (serie R).
+ *
+ * NUMERACIÓN: P/F/R + MM + AAAA + "-" + NNN (contador propio por serie y año,
+ * se reinicia cada 1 de enero). Se asigna con LockService para evitar
+ * duplicados si dos personas emiten a la vez.
+ *
+ * IMPORTES: cada línea = cantidad × precio × (1 − dto), redondeada a 2 decimales;
+ * IVA por línea redondeado a 2 decimales; IRPF = base × % IRPF (2 decimales);
+ * TOTAL = base − IRPF + IVA.
+ */
+
+var SHEET_CLIENTS = 'Clients';
+var SHEET_LEADS = 'Leads';
+var SHEET_HORAS = 'Control hores';
+var COL_NOM_ = 'Nom / Raó Social';   // única columna de nombre en Clients y Leads
+var SHEET_PRODUCTOS = 'Productes';
+var SHEET_PRESUPUESTOS = 'Pressupostos';
+var SHEET_FACTURAS = 'Factures';
+var SHEET_LINIES = 'Linies';
+var SHEET_IVA = 'IVA';
+var SHEET_IRPF = 'IRPF';
+var SHEET_CONFIG = 'Config';
+var SHEET_EMPRESA = 'Empresa';
+var CARPETA_PDF = 'Gestiona tu negocio - Documentos';
+var TZ_ = 'Europe/Madrid';
+var FORMATO_FECHA_ = 'dd-mm-yyyy';   // formato con el que se ven las fechas en la hoja (la app sigue leyéndolas como fecha real)
+
+/* ======================= control de acceso ======================= */
+
+/**
+ * Cada instalación es de una sola empresa. Solo entra la cuenta dueña del script
+ * o las que figuren en la propiedad USUARIOS_AUTORIZADOS (emails separados por comas,
+ * en Configuración del proyecto > Propiedades del script). Si la app se publica por
+ * error como "Cualquier usuario", Google no da el email del visitante y se le deniega.
+ */
+function tieneAcceso_() {
+  var visitante = String(Session.getActiveUser().getEmail() || '').toLowerCase();
+  if (!visitante) return false;
+  if (visitante === String(Session.getEffectiveUser().getEmail() || '').toLowerCase()) return true;
+  var extra = PropertiesService.getScriptProperties().getProperty('USUARIOS_AUTORIZADOS') || '';
+  return extra.toLowerCase().split(/[,;\s]+/).indexOf(visitante) > -1;
+}
+/** Primera línea de TODA función que el navegador puede llamar (las que no acaban en "_"). */
+function exigirAcceso_() {
+  if (!tieneAcceso_()) throw new Error('No tienes permiso para usar esta aplicación.');
+}
+
+/* ======================= utilidades ======================= */
+
+function getSS_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function getSheet_(name) {
+  var sh = getSS_().getSheetByName(name);
+  if (!sh) throw new Error('No encuentro la pestaña "' + name + '" en el Google Sheet.');
+  return sh;
+}
+function headerMap_(sh) {
+  var lastCol = sh.getLastColumn();
+  if (lastCol < 1) return {};
+  var headers = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  var map = {};
+  headers.forEach(function (h, i) { if (h !== '') map[String(h).trim()] = i + 1; });
+  return map;
+}
+function cellToValue_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') {
+    return Utilities.formatDate(v, TZ_, 'yyyy-MM-dd');
+  }
+  return v;
+}
+function sheetRows_(sh) {
+  var lastRow = sh.getLastRow();
+  var lastCol = sh.getLastColumn();
+  var map = headerMap_(sh);
+  if (lastRow < 2) return { map: map, rows: [] };
+  var values = sh.getRange(1, 1, lastRow, lastCol).getValues();
+  var rows = [];
+  for (var r = 1; r < values.length; r++) {
+    if (values[r].join('') === '') continue;
+    rows.push({ _row: r + 1, raw: values[r] });
+  }
+  return { map: map, rows: rows };
+}
+function val_(raw, map, name) {
+  var idx = map[name];
+  if (!idx) return '';
+  return cellToValue_(raw[idx - 1]);
+}
+/** Un texto que empieza por "=" o "+" se ejecutaría como fórmula en la hoja: el espacio lo deja en texto. */
+function seguro_(v) { return (typeof v === 'string' && /^[=+]/.test(v)) ? ' ' + v : v; }
+/** Las hojas nacen con 1.000 filas: si no caben n, se amplían antes de escribir. */
+function asegurarFilas_(sh, n) {
+  var max = sh.getMaxRows();
+  if (n > max) sh.insertRowsAfter(max, n - max + 200);
+}
+/** Añade una fila al final escribiendo por cabecera. Los textos que parecen
+ *  número (NIF, C.P., teléfono) se guardan como texto. */
+function appendByHeader_(sh, values, textCols) {
+  var map = headerMap_(sh);
+  var maxCol = sh.getLastColumn();
+  var row = new Array(maxCol).fill('');
+  Object.keys(values).forEach(function (k) {
+    if (map[k]) row[map[k] - 1] = (textCols || []).indexOf(k) > -1 ? values[k] : seguro_(values[k]);
+  });
+  var n = sh.getLastRow() + 1;
+  asegurarFilas_(sh, n);
+  (textCols || []).forEach(function (c) { if (map[c]) sh.getRange(n, map[c]).setNumberFormat('@'); });
+  sh.getRange(n, 1, 1, maxCol).setValues([row]);
+  // las fechas se muestran siempre como DD-MM-AAAA
+  Object.keys(values).forEach(function (k) {
+    if (map[k] && Object.prototype.toString.call(values[k]) === '[object Date]') sh.getRange(n, map[k]).setNumberFormat(FORMATO_FECHA_);
+  });
+  return n;
+}
+function pad_(n, len) { n = String(n); while (n.length < len) n = '0' + n; return n; }
+/** Redondeo simétrico: round2_(-x) === -round2_(x), así la rectificativa cuadra al céntimo */
+function round2_(x) { x = Number(x); var s = x < 0 ? -1 : 1; return s * Math.round((Math.abs(x) + 1e-9) * 100) / 100; }
+function parseEuro_(v) {
+  if (typeof v === 'number') return v;
+  if (!v) return 0;
+  var s = String(v).replace('€', '').replace(/\s/g, '').trim();
+  if (s === '') return 0;
+  if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+  var n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+/** Devuelve el porcentaje como número "legible" (0.07 -> 7, "7%" -> 7, 21 -> 21) */
+function pctRead_(v) {
+  if (typeof v === 'number') return round2_(v <= 1 ? v * 100 : v);
+  if (!v) return 0;
+  var n = parseFloat(String(v).replace('%', '').replace(',', '.').trim());
+  return isNaN(n) ? 0 : n;
+}
+/** fecha 'yyyy-mm-dd' -> Date local (para que Sheets la guarde como fecha real) */
+function parseFecha_(s) {
+  if (Object.prototype.toString.call(s) === '[object Date]') return s;
+  var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) throw new Error('Fecha no válida: ' + s);
+  return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), 12, 0, 0);
+}
+function trimestre_(fecha) {
+  return 'TR' + (Math.floor(fecha.getMonth() / 3) + 1);
+}
+function configLista_(cabecera) {
+  var sh = getSheet_(SHEET_CONFIG);
+  var map = headerMap_(sh);
+  var col = map[cabecera];
+  if (!col || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, col, sh.getLastRow() - 1, 1).getValues()
+    .map(function (r) { return String(r[0]).trim(); })
+    .filter(function (v) { return v !== ''; });
+}
+
+/* ======================= entrada web ======================= */
+
+function doGet(e) {
+  if (!tieneAcceso_()) {
+    return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:40px">Esta aplicación es privada. Entra con la cuenta de Google de la empresa.</p>')
+      .setTitle('Acceso restringido');
+  }
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Gestiona tu negocio')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** Menú dentro de la hoja de cálculo. */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Gestiona tu negocio')
+    .addItem('1. Preparar la hoja', 'prepararHoja')
+    .addItem('2. Cargar datos de ejemplo (solo para probar)', 'cargarDatosEjemplo')
+    .addToUi();
+}
+
+/* ======================= preparación de la hoja ======================= */
+
+/** Pestañas y columnas que usa la app. Se crean solas en una hoja vacía. */
+var ESQUEMA_ = [
+  [SHEET_EMPRESA, ['Camp', 'Valor']],
+  [SHEET_CLIENTS, ['ID Client', COL_NOM_, 'NIF', 'Adreça', 'C.P.', 'Municipi', 'Provincia', 'Telf.', 'Email', 'Persona contacte', '% IRPF', 'Notas']],
+  [SHEET_LEADS, ['ID Lead', COL_NOM_, 'Procedencia', 'Adreça', 'C.P.', 'Municipi', 'Provincia', 'NIF', 'Telf.', 'Email', 'Persona contacte', 'Servei', 'Estat', 'Notas', 'ID Client generat']],
+  [SHEET_PRODUCTOS, ['ID Producte', 'Servei_Producte', 'Servei', 'Preu_Unitari', 'Tipus', 'IVA_Actual']],
+  [SHEET_PRESUPUESTOS, ['Any', 'ID_Pressupost', 'Data', 'ID Client', 'Client', 'Base_Imposable', 'IVA', '% IRPF', 'IRPF', 'TOTAL', 'Estat', 'Enviada', 'Comentaris', 'Factures']],
+  [SHEET_FACTURAS, ['Any', 'ID_Factura', 'Data', 'Data Vencimient', 'Tipus', 'Origen', 'ID_Pressupost', 'ID_Factura_rectificada', 'Motiu', 'ID Client', 'Client', 'NIF client', 'Adreça client',
+    'Base_Imposable', 'IVA', '% IRPF', 'IRPF', 'TOTAL', 'Enviada', 'Estat', 'Comentaris', 'URL PDF', 'Emissor', 'NIF emissor', 'Adreça emissor', 'IBAN emissor', 'Bizum emissor']],
+  [SHEET_LINIES, ['ID_Document', 'Tipus', 'ID Producte', 'Descripcio', 'Quantitat', 'Preu_Unitari', 'Dte_pct', 'IVA_pct', 'Import']],
+  [SHEET_HORAS, ['ID Hores', 'Data', 'ID Client', 'Nom complet', 'Hores', 'ID Producte', 'Servei_Producte', 'Notas']],
+  [SHEET_IVA, ['ID_Factura', 'Data', 'Trimestre', '% IVA', 'Import IVA']],
+  [SHEET_IRPF, ['ID_Factura', 'Data', 'Trimestre', '% IRPF', 'Import IRPF']],
+  [SHEET_CONFIG, ['Tipus IVA', '% IRPF', 'Estat lead', 'Procedencia', 'Estat pressupost', 'Estat factura']]
+];
+var CONFIG_INICIAL_ = [
+  ['21%', '0%', 'Contacte', 'Formulari', 'Esborrany', 'Esborrany'],
+  ['10%', '7%', 'Interessat', 'Recomanació', 'Rebut', 'Emesa'],
+  ['4%', '15%', 'Client', 'Contactes', 'Acceptat', 'Pendent de cobrar'],
+  ['0%', '', 'Cancel·lat', 'Prospecte', 'Rebutjat', 'Cobrada'],
+  ['', '', '', '', '', 'Anul·lada']
+];
+var FMT_PCT_ = ['% IRPF', '% IVA', 'IVA_Actual', 'IVA_pct', 'Dte_pct'];
+var FMT_EUR_ = ['Base_Imposable', 'IVA', 'IRPF', 'TOTAL', 'Preu_Unitari', 'Import', 'Import IVA', 'Import IRPF'];
+var FMT_TXT_ = ['NIF', 'C.P.', 'Telf.', 'NIF client', 'NIF emissor', 'IBAN emissor', 'Bizum emissor', 'Valor'];
+
+function hojaPreparada_() {
+  var hay = {};
+  getSS_().getSheets().forEach(function (sh) { hay[sh.getName()] = true; });
+  return ESQUEMA_.every(function (e) { return hay[e[0]]; }) && !!headerMap_(getSheet_(SHEET_FACTURAS))['NIF emissor'];
+}
+
+/** Crea lo que falte. No borra ni cambia nada de lo que ya exista. */
+function prepararHoja_() {
+  conLock_(function () {
+    ESQUEMA_.forEach(function (e) {
+      var nombre = e[0], cols = e[1], sh = getSS_().getSheetByName(nombre), nueva = !sh;
+      if (nueva) sh = getSS_().insertSheet(nombre);
+      var map = headerMap_(sh), faltan = cols.filter(function (c) { return !map[c]; });
+      if (faltan.length && (nueva || nombre !== SHEET_CONFIG)) {
+        var ini = sh.getLastColumn() + 1, sobran = ini + faltan.length - 1 - sh.getMaxColumns();
+        if (sobran > 0) sh.insertColumnsAfter(sh.getMaxColumns(), sobran);
+        faltan.forEach(function (c, i) {
+          sh.getRange(1, ini + i).setValue(c).setFontWeight('bold').setBackground('#2C3E50').setFontColor('#F9F7F3');
+          var f = nombre === SHEET_CONFIG || FMT_TXT_.indexOf(c) > -1 ? '@' : FMT_PCT_.indexOf(c) > -1 ? '0.##%' : FMT_EUR_.indexOf(c) > -1 ? '#,##0.00 "€"' : '';
+          if (f) sh.getRange(2, ini + i, sh.getMaxRows() - 1, 1).setNumberFormat(f);
+        });
+        sh.setFrozenRows(1);
+      }
+      if (nueva && nombre === SHEET_CONFIG) sh.getRange(2, 1, CONFIG_INICIAL_.length, CONFIG_INICIAL_[0].length).setValues(CONFIG_INICIAL_);
+    });
+  });
+}
+function prepararHoja() { exigirAcceso_(); prepararHoja_(); return { ok: true }; }
+
+/* ======================= datos de la empresa ======================= */
+
+/** Campos editables en "Mi empresa". El logotipo es una imagen pequeña en base64. */
+var CAMPOS_EMPRESA_ = ['NombreComercial', 'NombreFiscal', 'NIF', 'Direccion', 'CP', 'Municipio', 'Provincia', 'Telefono', 'Email', 'Web', 'IBAN', 'Bizum', 'Logo'];
+var EMPRESA_OBLIGATORIOS_ = ['NombreFiscal', 'NIF', 'Direccion', 'CP', 'Municipio', 'Provincia', 'Email'];
+
+function readEmpresa_() {
+  var emp = {};
+  CAMPOS_EMPRESA_.forEach(function (c) { emp[c] = ''; });
+  var d = sheetRows_(getSheet_(SHEET_EMPRESA));
+  d.rows.forEach(function (r) {
+    var k = String(val_(r.raw, d.map, 'Camp'));
+    if (CAMPOS_EMPRESA_.indexOf(k) > -1) emp[k] = String(val_(r.raw, d.map, 'Valor'));
+  });
+  return emp;
+}
+function direccionEmpresa_(e) {
+  return [e.Direccion, (e.CP + ' ' + e.Municipio).trim(), e.Provincia].filter(function (x) { return x !== ''; }).join(', ');
+}
+/** Sin datos fiscales del emisor no se puede crear ningún documento. */
+function empresaParaEmitir_() {
+  var e = readEmpresa_();
+  if (EMPRESA_OBLIGATORIOS_.some(function (c) { return !e[c]; })) throw new Error('Completa antes los datos de tu empresa en "Mi empresa".');
+  return e;
+}
+/** Datos del emisor que se congelan en cada factura. */
+function congelarEmisor_(e) {
+  return { 'Emissor': e.NombreFiscal, 'NIF emissor': e.NIF, 'Adreça emissor': direccionEmpresa_(e), 'IBAN emissor': e.IBAN, 'Bizum emissor': e.Bizum };
+}
+/** NIF, NIE o CIF español con su letra o dígito de control correcto. */
+function nifValido_(v) {
+  var L = 'TRWAGMYFPDXBNJZSQVHLCKE', m;
+  if ((m = v.match(/^([XYZ]?)(\d{7,8})([A-Z])$/)) && m[1].length + m[2].length === 8) {
+    return L.charAt(Number((m[1] ? String('XYZ'.indexOf(m[1])) : '') + m[2]) % 23) === m[3];
+  }
+  if (!(m = v.match(/^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/))) return false;
+  var suma = 0;
+  m[2].split('').forEach(function (c, i) {
+    var n = Number(c);
+    if (i % 2 === 0) { n *= 2; if (n > 9) n -= 9; }
+    suma += n;
+  });
+  var control = (10 - suma % 10) % 10;
+  return m[3] === String(control) || m[3] === 'JABCDEFGHI'.charAt(control);
+}
+function ibanValido_(v) {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v) || (v.slice(0, 2) === 'ES' && v.length !== 24)) return false;
+  var resto = 0;
+  (v.slice(4) + v.slice(0, 4)).split('').forEach(function (c) {
+    String(parseInt(c, 36)).split('').forEach(function (x) { resto = (resto * 10 + Number(x)) % 97; });
+  });
+  return resto === 1;
+}
+
+function saveEmpresa(datos) {
+  exigirAcceso_();
+  var e = {};
+  CAMPOS_EMPRESA_.forEach(function (c) { e[c] = String((datos || {})[c] || '').trim(); });
+  e.NIF = e.NIF.toUpperCase().replace(/[\s.\-]/g, '');
+  e.IBAN = e.IBAN.toUpperCase().replace(/\s/g, '');
+  if (EMPRESA_OBLIGATORIOS_.some(function (c) { return !e[c]; })) throw new Error('Faltan datos obligatorios de la empresa.');
+  if (!nifValido_(e.NIF)) throw new Error('El NIF no es correcto: revisa los números y la letra.');
+  if (e.IBAN && !ibanValido_(e.IBAN)) throw new Error('El IBAN no es correcto: revisa los dígitos.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.Email)) throw new Error('El email de la empresa no es correcto.');
+  if (e.Logo && (e.Logo.length > 48000 || !/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(e.Logo))) throw new Error('El logotipo no es válido o pesa demasiado.');
+  return conLock_(function () {
+    var sh = getSheet_(SHEET_EMPRESA);
+    var filas = CAMPOS_EMPRESA_.map(function (c) { return [c, e[c]]; });
+    sh.getRange(2, 2, filas.length, 1).setNumberFormat('@');
+    sh.getRange(2, 1, filas.length, 2).setValues(filas);
+    return { ok: true, empresa: e };
+  });
+}
+
+/* ======================= cálculo de importes ======================= */
+
+/**
+ * items: [{productoId, descripcion, cantidad, precio, dto (%), ivaPct (%)}]
+ * irpfPct: porcentaje (ej. 7). Devuelve líneas calculadas y totales.
+ * Esta función es la ÚNICA fuente de importes: el servidor no se fía de los
+ * totales que envíe el navegador.
+ */
+function calcular_(items, irpfPct) {
+  var lineas = [];
+  var base = 0, iva = 0;
+  (items || []).forEach(function (it) {
+    var cant = Number(it.cantidad), precio = Number(it.precio);
+    var dto = Number(it.dto || 0), ivaPct = (it.ivaPct === undefined || it.ivaPct === null || it.ivaPct === '') ? 21 : Number(it.ivaPct);
+    if (isNaN(cant) || isNaN(precio) || isNaN(dto) || isNaN(ivaPct)) throw new Error('Línea con datos no numéricos.');
+    var importe = round2_(cant * precio * (1 - dto / 100));
+    var ivaLinea = round2_(importe * ivaPct / 100);
+    base += importe; iva += ivaLinea;
+    lineas.push({
+      productoId: it.productoId || '', descripcion: String(it.descripcion || ''),
+      cantidad: cant, precio: precio, dto: dto, ivaPct: ivaPct, importe: importe
+    });
+  });
+  base = round2_(base); iva = round2_(iva);
+  var irpf = round2_(base * Number(irpfPct || 0) / 100);
+  return { lineas: lineas, base: base, iva: iva, irpfPct: Number(irpfPct || 0), irpf: irpf, total: round2_(base - irpf + iva) };
+}
+
+/* ======================= lectura ======================= */
+
+function getAllData() {
+  exigirAcceso_();
+  if (!hojaPreparada_()) prepararHoja_();
+  var itemsMap = readLinies_();
+  var pres = readPresupuestos_();
+  var fac = readFacturas_();
+  pres.forEach(function (d) { d.Items = itemsMap['Pressupost|' + d.Numero] || []; });
+  fac.forEach(function (d) { d.Items = itemsMap['Factura|' + d.Numero] || []; });
+  return {
+    empresa: readEmpresa_(),
+    clientes: readClientes_(),
+    leads: readLeads_(),
+    horas: readHoras_(),
+    productos: readProductos_(),
+    documentos: pres.concat(fac),
+    ivaHistorico: readSimple_(SHEET_IVA),
+    irpfHistorico: readSimple_(SHEET_IRPF),
+    config: {
+      estadosFactura: configLista_('Estat factura'),
+      estadosPresupuesto: configLista_('Estat pressupost'),
+      estadosLead: configLista_('Estat lead'),
+      procedencias: configLista_('Procedencia'),
+      tiposIVA: configLista_('Tipus IVA'),
+      tiposIRPF: configLista_('% IRPF')
+    }
+  };
+}
+
+function readSimple_(name) {
+  var sh = getSheet_(name);
+  var d = sheetRows_(sh);
+  var heads = Object.keys(d.map);
+  return d.rows.map(function (r) {
+    var o = {};
+    heads.forEach(function (h) { o[h] = val_(r.raw, d.map, h); });
+    return o;
+  });
+}
+
+function readLinies_() {
+  var sh = getSheet_(SHEET_LINIES);
+  var d = sheetRows_(sh);
+  var map = {};
+  d.rows.forEach(function (r) {
+    var doc = val_(r.raw, d.map, 'ID_Document');
+    var tipo = val_(r.raw, d.map, 'Tipus');
+    if (!doc) return;
+    var key = tipo + '|' + doc;
+    (map[key] = map[key] || []).push({
+      ProductoID: val_(r.raw, d.map, 'ID Producte'),
+      Descripcion: val_(r.raw, d.map, 'Descripcio'),
+      Cantidad: Number(val_(r.raw, d.map, 'Quantitat')) || 0,
+      Precio: parseEuro_(val_(r.raw, d.map, 'Preu_Unitari')),
+      Dto: pctRead_(val_(r.raw, d.map, 'Dte_pct')),
+      IVAPct: pctRead_(val_(r.raw, d.map, 'IVA_pct')),
+      Importe: parseEuro_(val_(r.raw, d.map, 'Import'))
+    });
+  });
+  return map;
+}
+
+/** Nombre de una fila de Clients/Leads: columna única "Nom / Raó Social" (con respaldo por si aún existen las columnas antiguas). */
+function nombreFila_(raw, map) {
+  var v = val_(raw, map, COL_NOM_);
+  if (String(v).trim() !== '') return String(v).trim();
+  var c = val_(raw, map, 'Nom complet');
+  if (String(c).trim() !== '') return String(c).trim();
+  return (String(val_(raw, map, 'Nom')) + ' ' + String(val_(raw, map, 'Cognoms'))).trim();
+}
+
+function readClientes_() {
+  var d = sheetRows_(getSheet_(SHEET_CLIENTS));
+  return d.rows.map(function (r) {
+    return {
+      ID: val_(r.raw, d.map, 'ID Client'),
+      Nom: nombreFila_(r.raw, d.map), Cognoms: '',
+      Nombre: nombreFila_(r.raw, d.map),
+      NIF: String(val_(r.raw, d.map, 'NIF')),
+      Direccion: val_(r.raw, d.map, 'Adreça'),
+      CP: String(val_(r.raw, d.map, 'C.P.')),
+      Municipio: val_(r.raw, d.map, 'Municipi'),
+      Provincia: val_(r.raw, d.map, 'Provincia'),
+      Telefono: String(val_(r.raw, d.map, 'Telf.')),
+      Email: val_(r.raw, d.map, 'Email'),
+      IRPF: pctRead_(val_(r.raw, d.map, '% IRPF')),
+      Persona: val_(r.raw, d.map, 'Persona contacte'),
+      Notas: val_(r.raw, d.map, 'Notas')
+    };
+  });
+}
+
+function readLeads_() {
+  var d = sheetRows_(getSheet_(SHEET_LEADS));
+  return d.rows.map(function (r) {
+    var nom = nombreFila_(r.raw, d.map);
+    return {
+      ID: val_(r.raw, d.map, 'ID Lead'),
+      Nom: nom, Cognoms: '', Nombre: nom,
+      Procedencia: val_(r.raw, d.map, 'Procedencia'),
+      Direccion: val_(r.raw, d.map, 'Adreça'),
+      CP: String(val_(r.raw, d.map, 'C.P.')),
+      Municipio: val_(r.raw, d.map, 'Municipi'),
+      Provincia: val_(r.raw, d.map, 'Provincia'),
+      NIF: String(val_(r.raw, d.map, 'NIF')),
+      Telefono: String(val_(r.raw, d.map, 'Telf.')),
+      Email: val_(r.raw, d.map, 'Email'),
+      Persona: val_(r.raw, d.map, 'Persona contacte'),
+      Servei: val_(r.raw, d.map, 'Servei'),
+      Estat: val_(r.raw, d.map, 'Estat'),
+      Notas: val_(r.raw, d.map, 'Notas'),
+      IDClient: val_(r.raw, d.map, 'ID Client generat')
+    };
+  });
+}
+
+function readHoras_() {
+  var d = sheetRows_(getSheet_(SHEET_HORAS));
+  return d.rows.map(function (r) {
+    return {
+      ID: val_(r.raw, d.map, 'ID Hores'),
+      Fecha: val_(r.raw, d.map, 'Data'),
+      IDClient: String(val_(r.raw, d.map, 'ID Client')),
+      Cliente: val_(r.raw, d.map, 'Nom complet'),
+      Horas: parseEuro_(val_(r.raw, d.map, 'Hores')),
+      IDProducto: String(val_(r.raw, d.map, 'ID Producte')),
+      Producto: val_(r.raw, d.map, 'Servei_Producte'),
+      Notas: val_(r.raw, d.map, 'Notas')
+    };
+  });
+}
+
+function readProductos_() {
+  var d = sheetRows_(getSheet_(SHEET_PRODUCTOS));
+  return d.rows.map(function (r) {
+    return {
+      ID: val_(r.raw, d.map, 'ID Producte'),
+      Nombre: val_(r.raw, d.map, 'Servei'),
+      Etiqueta: val_(r.raw, d.map, 'Servei_Producte'),
+      Tipo: val_(r.raw, d.map, 'Tipus'),
+      Precio: parseEuro_(val_(r.raw, d.map, 'Preu_Unitari')),
+      IVA: val_(r.raw, d.map, 'IVA_Actual') === '' ? 21 : pctRead_(val_(r.raw, d.map, 'IVA_Actual'))   // 0 % es un tipo válido (exentos)
+    };
+  });
+}
+
+function readPresupuestos_() {
+  var d = sheetRows_(getSheet_(SHEET_PRESUPUESTOS));
+  return d.rows.map(function (r) {
+    return {
+      Tipo: 'Presupuesto',
+      ID: val_(r.raw, d.map, 'ID_Pressupost'),
+      Numero: val_(r.raw, d.map, 'ID_Pressupost'),
+      Fecha: val_(r.raw, d.map, 'Data'),
+      FechaFin: '',
+      ClienteID: val_(r.raw, d.map, 'ID Client'),
+      ClienteNombre: val_(r.raw, d.map, 'Client'),
+      Subtotal: parseEuro_(val_(r.raw, d.map, 'Base_Imposable')),
+      IVA: parseEuro_(val_(r.raw, d.map, 'IVA')),
+      IRPFPct: pctRead_(val_(r.raw, d.map, '% IRPF')),
+      IRPFImporte: parseEuro_(val_(r.raw, d.map, 'IRPF')),
+      Total: parseEuro_(val_(r.raw, d.map, 'TOTAL')),
+      Estado: val_(r.raw, d.map, 'Estat') || 'Esborrany',
+      Enviada: val_(r.raw, d.map, 'Enviada'),
+      Notas: val_(r.raw, d.map, 'Comentaris'),
+      FacturaRef: val_(r.raw, d.map, 'Factures')
+    };
+  });
+}
+
+function readFacturas_() {
+  var d = sheetRows_(getSheet_(SHEET_FACTURAS));
+  return d.rows.map(function (r) {
+    var tipoFac = val_(r.raw, d.map, 'Tipus') || 'Ordinària';
+    return {
+      Tipo: tipoFac === 'Rectificativa' ? 'Rectificativa' : 'Factura',
+      ID: val_(r.raw, d.map, 'ID_Factura'),
+      Numero: val_(r.raw, d.map, 'ID_Factura'),
+      Origen: val_(r.raw, d.map, 'Origen'),
+      Fecha: val_(r.raw, d.map, 'Data'),
+      FechaFin: val_(r.raw, d.map, 'Data Vencimient'),
+      ClienteID: val_(r.raw, d.map, 'ID Client'),
+      ClienteNombre: val_(r.raw, d.map, 'Client'),
+      ClienteNIF: String(val_(r.raw, d.map, 'NIF client')),
+      ClienteDireccion: val_(r.raw, d.map, 'Adreça client'),
+      EmisorNombre: val_(r.raw, d.map, 'Emissor'),
+      EmisorNIF: String(val_(r.raw, d.map, 'NIF emissor')),
+      EmisorDireccion: val_(r.raw, d.map, 'Adreça emissor'),
+      EmisorIBAN: String(val_(r.raw, d.map, 'IBAN emissor')),
+      EmisorBizum: String(val_(r.raw, d.map, 'Bizum emissor')),
+      Subtotal: parseEuro_(val_(r.raw, d.map, 'Base_Imposable')),
+      IVA: parseEuro_(val_(r.raw, d.map, 'IVA')),
+      IRPFPct: pctRead_(val_(r.raw, d.map, '% IRPF')),
+      IRPFImporte: parseEuro_(val_(r.raw, d.map, 'IRPF')),
+      Total: parseEuro_(val_(r.raw, d.map, 'TOTAL')),
+      Estado: val_(r.raw, d.map, 'Estat') || 'Pendent de cobrar',
+      Enviada: val_(r.raw, d.map, 'Enviada'),
+      Notas: val_(r.raw, d.map, 'Comentaris'),
+      PresupuestoRef: val_(r.raw, d.map, 'ID_Pressupost'),
+      FacturaRectificada: val_(r.raw, d.map, 'ID_Factura_rectificada'),
+      Motivo: val_(r.raw, d.map, 'Motiu'),
+      UrlPdf: val_(r.raw, d.map, 'URL PDF')
+    };
+  });
+}
+
+/* ======================= numeración ======================= */
+
+/** Siguiente número de la serie (P, F o R) para un año. Llamar SOLO dentro del lock. */
+function nextNumero_(serie, fecha) {
+  var sh = getSheet_(serie === 'P' ? SHEET_PRESUPUESTOS : SHEET_FACTURAS);
+  var colName = serie === 'P' ? 'ID_Pressupost' : 'ID_Factura';
+  var d = sheetRows_(sh);
+  var anio = fecha.getFullYear();
+  var maxSeq = 0;
+  d.rows.forEach(function (r) {
+    var m = String(val_(r.raw, d.map, colName)).match(/^([PFR])(\d{2})(\d{4})-(\d+)\s*$/);
+    if (!m || m[1] !== serie) return;
+    if (parseInt(m[3], 10) === anio && parseInt(m[4], 10) > maxSeq) maxSeq = parseInt(m[4], 10);
+  });
+  return serie + pad_(fecha.getMonth() + 1, 2) + anio + '-' + pad_(maxSeq + 1, 3);
+}
+
+function conLock_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+/* ======================= escritura de líneas e impuestos ======================= */
+
+function escribirLinies_(numero, tipoLinea, lineas) {
+  var sh = getSheet_(SHEET_LINIES);
+  var map = headerMap_(sh);
+  var maxCol = sh.getLastColumn();
+  var rows = lineas.map(function (l) {
+    var row = new Array(maxCol).fill('');
+    var set = function (k, v) { if (map[k]) row[map[k] - 1] = v; };
+    set('ID_Document', numero); set('Tipus', tipoLinea); set('ID Producte', l.productoId);
+    set('Descripcio', seguro_(l.descripcion)); set('Quantitat', l.cantidad); set('Preu_Unitari', l.precio);
+    set('Dte_pct', l.dto / 100); set('IVA_pct', l.ivaPct / 100); set('Import', l.importe);
+    return row;
+  });
+  if (!rows.length) return;
+  asegurarFilas_(sh, sh.getLastRow() + rows.length);
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, maxCol).setValues(rows);
+}
+
+function registrarImpuestos_(numero, fecha, calc) {
+  // IVA: un % por línea; en el resumen trimestral se guarda el tipo medio
+  // (21 % en el caso habitual) y el importe total de IVA de la factura.
+  var pctIva = calc.base !== 0 ? round2_(calc.iva / calc.base * 100) : 0;
+  appendByHeader_(getSheet_(SHEET_IVA), {
+    'ID_Factura': numero, 'Data': fecha, 'Trimestre': trimestre_(fecha),
+    '% IVA': pctIva / 100, 'Import IVA': calc.iva
+  });
+  if (calc.irpf !== 0) {
+    appendByHeader_(getSheet_(SHEET_IRPF), {
+      'ID_Factura': numero, 'Data': fecha, 'Trimestre': trimestre_(fecha),
+      '% IRPF': calc.irpfPct / 100, 'Import IRPF': calc.irpf
+    });
+  }
+}
+
+/** Fila (número de hoja) cuyo valor en la columna colName coincide con valor; 0 si no existe.
+ *  Lee solo esa columna, mucho más rápido que cargar toda la hoja. */
+function filaDeId_(sh, colName, valor) {
+  var c = headerMap_(sh)[colName];
+  var last = sh.getLastRow();
+  if (!c || last < 2) return 0;
+  var vals = sh.getRange(2, c, last - 1, 1).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    if (String(cellToValue_(vals[i][0])) === String(valor)) return i + 2;
+  }
+  return 0;
+}
+/** Borra la fila con ese ID. Si ya no existe devuelve ok:true (el objetivo —que no esté— ya se cumple). */
+function borrarPorId_(sheetName, colName, id) {
+  return conLock_(function () {
+    var sh = getSheet_(sheetName);
+    var r = filaDeId_(sh, colName, id);
+    if (r) sh.deleteRow(r);
+    return { ok: true, existia: !!r };
+  });
+}
+
+function buscarFila_(sheetName, colName, valor) {
+  var sh = getSheet_(sheetName);
+  var d = sheetRows_(sh);
+  for (var i = 0; i < d.rows.length; i++) {
+    if (String(val_(d.rows[i].raw, d.map, colName)) === String(valor)) return { sh: sh, d: d, row: d.rows[i] };
+  }
+  return null;
+}
+
+function datosCliente_(clienteId) {
+  var f = buscarFila_(SHEET_CLIENTS, 'ID Client', clienteId);
+  if (!f) throw new Error('Cliente no encontrado: ' + clienteId);
+  var m = f.d.map, r = f.row.raw;
+  var nombre = nombreFila_(r, m);
+  var partes = [val_(r, m, 'Adreça'), (String(val_(r, m, 'C.P.')) + ' ' + String(val_(r, m, 'Municipi'))).trim(), val_(r, m, 'Provincia')]
+    .filter(function (x) { return String(x).trim() !== ''; });
+  return { id: clienteId, nombre: nombre, nif: String(val_(r, m, 'NIF')), direccion: partes.join(', '), email: val_(r, m, 'Email'), irpf: pctRead_(val_(r, m, '% IRPF')) };
+}
+
+/** Datos de quien recibe un documento: un cliente (CLI-xxxx) o, solo en presupuestos, un lead (LEAD-xxxx). */
+function datosContacto_(id) {
+  if (!/^LEAD-/i.test(String(id))) return datosCliente_(id);
+  var f = buscarFila_(SHEET_LEADS, 'ID Lead', id);
+  if (!f) throw new Error('Lead no encontrado: ' + id);
+  var m = f.d.map, r = f.row.raw;
+  var partes = [val_(r, m, 'Adreça'), (String(val_(r, m, 'C.P.')) + ' ' + String(val_(r, m, 'Municipi'))).trim(), val_(r, m, 'Provincia')]
+    .filter(function (x) { return String(x).trim() !== ''; });
+  return { id: id, nombre: nombreFila_(r, m), nif: String(val_(r, m, 'NIF')), direccion: partes.join(', '), email: val_(r, m, 'Email'), irpf: 0, esLead: true };
+}
+
+/* ======================= emitir documentos ======================= */
+
+/** Punto de entrada único desde el navegador. doc.tipo: 'Presupuesto' | 'Factura' */
+function guardarDocumento(doc) {
+  exigirAcceso_();
+  if (doc.tipo === 'Factura') return emitirFactura_(doc);
+  if (doc.tipo === 'Presupuesto') return guardarPresupuesto_(doc);
+  throw new Error('Tipo de documento no válido: ' + doc.tipo);
+}
+
+function guardarPresupuesto_(doc) {
+  return conLock_(function () {
+    var fecha = parseFecha_(doc.fecha);
+    empresaParaEmitir_();
+    var cli = datosContacto_(doc.clienteId);   // cliente o lead
+    var calc = calcular_(doc.items, cli.irpf);
+    if (!calc.lineas.length) throw new Error('El presupuesto no tiene líneas.');
+    var numero = nextNumero_('P', fecha);
+    appendByHeader_(getSheet_(SHEET_PRESUPUESTOS), {
+      'Any': fecha.getFullYear(), 'ID_Pressupost': numero, 'Data': fecha,
+      'ID Client': cli.id, 'Client': cli.nombre,
+      'Base_Imposable': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
+      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Estat': 'Esborrany', 'Enviada': 'No',
+      'Comentaris': doc.notas || ''
+    });
+    escribirLinies_(numero, 'Pressupost', calc.lineas);
+    return { ok: true, numero: numero, estado: 'Esborrany', total: calc.total };
+  });
+}
+
+function emitirFactura_(doc) {
+  return conLock_(function () {
+    var fecha = parseFecha_(doc.fecha);
+    if (/^LEAD-/i.test(String(doc.clienteId))) throw new Error('Una factura solo se puede emitir a un cliente: convierte antes el lead en cliente.');
+    if (doc.presupuestoRef) {
+      var pr = buscarFila_(SHEET_PRESUPUESTOS, 'ID_Pressupost', doc.presupuestoRef);
+      var yaFact = pr ? String(val_(pr.row.raw, pr.d.map, 'Factures')).trim() : '';
+      if (yaFact) throw new Error('El presupuesto ' + doc.presupuestoRef + ' ya tiene la factura ' + yaFact + '.');
+    }
+    var emisor = congelarEmisor_(empresaParaEmitir_());
+    var cli = datosCliente_(doc.clienteId);
+    var calc = calcular_(doc.items, cli.irpf);   // % IRPF vigente del cliente HOY, congelado en la factura
+    if (!calc.lineas.length) throw new Error('La factura no tiene líneas.');
+    var numero = nextNumero_('F', fecha);
+    appendByHeader_(getSheet_(SHEET_FACTURAS), Object.assign({
+      'Any': fecha.getFullYear(), 'ID_Factura': numero, 'Data': fecha,
+      'Data Vencimient': doc.fechaFin ? parseFecha_(doc.fechaFin) : '',
+      'Tipus': 'Ordinària', 'Origen': 'App', 'ID_Pressupost': doc.presupuestoRef || '',
+      'ID Client': cli.id, 'Client': cli.nombre, 'NIF client': cli.nif, 'Adreça client': cli.direccion,
+      'Base_Imposable': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
+      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Enviada': 'No', 'Estat': 'Pendent de cobrar',
+      'Comentaris': doc.notas || ''
+    }, emisor), ['NIF client', 'NIF emissor', 'IBAN emissor', 'Bizum emissor']);
+    escribirLinies_(numero, 'Factura', calc.lineas);
+    registrarImpuestos_(numero, fecha, calc);
+    if (doc.presupuestoRef) vincularPresupuesto_(doc.presupuestoRef, numero, cli);
+    return { ok: true, numero: numero, estado: 'Pendent de cobrar', total: calc.total, base: calc.base, iva: calc.iva, irpf: calc.irpf };
+  });
+}
+
+function vincularPresupuesto_(idPres, idFactura, cli) {
+  var f = buscarFila_(SHEET_PRESUPUESTOS, 'ID_Pressupost', idPres);
+  if (!f) return;
+  // si el presupuesto se hizo a un lead, ahora queda a nombre del cliente de la factura
+  if (cli && /^LEAD-/i.test(String(val_(f.row.raw, f.d.map, 'ID Client')))) {
+    if (f.d.map['ID Client']) f.sh.getRange(f.row._row, f.d.map['ID Client']).setValue(cli.id);
+    if (f.d.map['Client']) f.sh.getRange(f.row._row, f.d.map['Client']).setValue(cli.nombre);
+  }
+  if (f.d.map['Factures']) f.sh.getRange(f.row._row, f.d.map['Factures']).setValue(idFactura);
+  if (f.d.map['Estat']) f.sh.getRange(f.row._row, f.d.map['Estat']).setValue('Acceptat');
+}
+
+/**
+ * Crea la rectificativa (serie R) de una factura. Por defecto rectifica el total:
+ * copia las líneas ORIGINALES (con su precio, IVA y dto congelados) con cantidad
+ * negativa, y usa el % de IRPF de la factura original (no el actual del cliente).
+ * Si se pasan `items`, se usan esas líneas tal cual (rectificación parcial; el
+ * navegador envía cantidades negativas para lo que se abona).
+ */
+function rectificarFactura(numeroOriginal, motivo, items) {
+  exigirAcceso_();
+  return conLock_(function () {
+    var orig = buscarFila_(SHEET_FACTURAS, 'ID_Factura', numeroOriginal);
+    if (!orig) throw new Error('No encuentro la factura ' + numeroOriginal);
+    var m = orig.d.map, r = orig.row.raw;
+    if (String(val_(r, m, 'Tipus')) === 'Rectificativa') throw new Error('No se rectifica una rectificativa; emite otra factura.');
+    if (!String(motivo || '').trim()) throw new Error('Indica el motivo de la rectificación.');
+    var yaExiste = sheetRows_(orig.sh).rows.some(function (x) {
+      return String(val_(x.raw, m, 'ID_Factura_rectificada')) === String(numeroOriginal) && !items;
+    });
+    if (yaExiste) throw new Error('La factura ' + numeroOriginal + ' ya tiene una rectificativa total.');
+
+    var lineasOrig = readLinies_()['Factura|' + numeroOriginal] || [];
+    var origenItems = items && items.length ? items : lineasOrig.map(function (l) {
+      return { productoId: l.ProductoID, descripcion: l.Descripcion, cantidad: -l.Cantidad, precio: l.Precio, dto: l.Dto, ivaPct: l.IVAPct };
+    });
+    if (!origenItems.length) throw new Error('La factura original no tiene líneas que rectificar.');
+    var emisor = congelarEmisor_(empresaParaEmitir_());
+    var irpfPctOrig = pctRead_(val_(r, m, '% IRPF'));
+    var calc = calcular_(origenItems, irpfPctOrig);
+
+    var fecha = new Date(); fecha = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(), 12, 0, 0);
+    var numero = nextNumero_('R', fecha);
+    appendByHeader_(orig.sh, Object.assign({
+      'Any': fecha.getFullYear(), 'ID_Factura': numero, 'Data': fecha, 'Tipus': 'Rectificativa', 'Origen': 'App',
+      'ID_Factura_rectificada': numeroOriginal, 'Motiu': motivo,
+      'ID Client': val_(r, m, 'ID Client'), 'Client': val_(r, m, 'Client'),
+      'NIF client': String(val_(r, m, 'NIF client')), 'Adreça client': val_(r, m, 'Adreça client'),
+      'Base_Imposable': calc.base, 'IVA': calc.iva, '% IRPF': calc.irpfPct / 100,
+      'IRPF': calc.irpf, 'TOTAL': calc.total, 'Enviada': 'No', 'Estat': 'Pendent de cobrar'
+    }, emisor), ['NIF client', 'NIF emissor', 'IBAN emissor', 'Bizum emissor']);
+    escribirLinies_(numero, 'Factura', calc.lineas);
+    registrarImpuestos_(numero, fecha, calc);
+    return { ok: true, numero: numero, rectifica: numeroOriginal, total: calc.total };
+  });
+}
+
+/* ======================= estados (lo único editable de una factura) ======================= */
+
+function actualizarEstado(numero, tipo, estado) {
+  exigirAcceso_();
+  var esPres = (tipo === 'Presupuesto');
+  var validos = configLista_(esPres ? 'Estat pressupost' : 'Estat factura');
+  if (validos.indexOf(estado) < 0) throw new Error('Estado no válido: ' + estado);
+  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Pressupost' : 'ID_Factura', numero);
+  if (!f || !f.d.map['Estat']) return { ok: false };
+  f.sh.getRange(f.row._row, f.d.map['Estat']).setValue(estado);
+  return { ok: true };
+}
+
+/* ======================= PDF en Drive y envío por email ======================= */
+
+/** Carpeta de esta instalación (se guarda su ID para no confundirla con otra del mismo nombre). */
+function carpetaPdf_(anio) {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('CARPETA_PDF_ID'), raiz = null;
+  if (id) { try { raiz = DriveApp.getFolderById(id); if (raiz.isTrashed()) raiz = null; } catch (e) { raiz = null; } }
+  if (!raiz) { raiz = DriveApp.createFolder(CARPETA_PDF); props.setProperty('CARPETA_PDF_ID', raiz.getId()); }
+  var s = raiz.getFoldersByName(String(anio));
+  return s.hasNext() ? s.next() : raiz.createFolder(String(anio));
+}
+
+/** El navegador genera el PDF (jsPDF) y lo envía en base64; aquí se guarda en Drive. */
+function guardarPdf(numero, tipo, base64) {
+  exigirAcceso_();
+  var esPres = (tipo === 'Presupuesto');
+  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Pressupost' : 'ID_Factura', numero);
+  if (!f) throw new Error('Documento no encontrado: ' + numero);
+  var anio = String(numero).match(/(\d{4})-/)[1];
+  var carpeta = carpetaPdf_(anio);
+  var blob = Utilities.newBlob(Utilities.base64Decode(base64), 'application/pdf', numero + '.pdf');
+  var existentes = carpeta.getFilesByName(numero + '.pdf');
+  while (existentes.hasNext()) existentes.next().setTrashed(true);   // se sustituye el PDF anterior, si lo hubiera
+  var file = carpeta.createFile(blob);
+  var url = file.getUrl();
+  if (f.d.map['URL PDF']) f.sh.getRange(f.row._row, f.d.map['URL PDF']).setValue(url);
+  return { ok: true, url: url, id: file.getId() };
+}
+
+function pdfDeDocumento_(numero) {
+  var anio = String(numero).match(/(\d{4})-/)[1];
+  var it = carpetaPdf_(anio).getFilesByName(numero + '.pdf');
+  return it.hasNext() ? it.next() : null;
+}
+
+/** Envía el PDF guardado al email del cliente y marca el documento como enviado. */
+function enviarPorEmail(numero, tipo, asunto, cuerpo) {
+  exigirAcceso_();
+  var esPres = (tipo === 'Presupuesto');
+  var f = buscarFila_(esPres ? SHEET_PRESUPUESTOS : SHEET_FACTURAS, esPres ? 'ID_Pressupost' : 'ID_Factura', numero);
+  if (!f) throw new Error('Documento no encontrado: ' + numero);
+  var cli = datosContacto_(val_(f.row.raw, f.d.map, 'ID Client'));
+  if (!cli.email) throw new Error('El cliente no tiene email.');
+  var pdf = pdfDeDocumento_(numero);
+  if (!pdf) throw new Error('Primero guarda el PDF de ' + numero + '.');
+  // MailApp solo tiene permiso para ENVIAR: la app no puede leer el correo del usuario.
+  // Sale desde la cuenta de Google de la instalación y las respuestas van al email de la empresa.
+  var emp = empresaParaEmitir_();
+  MailApp.sendEmail(cli.email, asunto || ((esPres ? 'Presupuesto ' : 'Factura ') + numero), cuerpo || '',
+    { attachments: [pdf.getAs('application/pdf')], name: emp.NombreComercial || emp.NombreFiscal, replyTo: emp.Email });
+  if (f.d.map['Enviada']) f.sh.getRange(f.row._row, f.d.map['Enviada']).setValue('Si');
+  return { ok: true, destinatario: cli.email, remitente: Session.getEffectiveUser().getEmail() };
+}
+
+/* ======================= clientes y productos ======================= */
+
+function nextId_(sh, colName, prefix) {
+  var d = sheetRows_(sh), max = 0;
+  d.rows.forEach(function (r) {
+    var m = String(val_(r.raw, d.map, colName)).match(/(\d+)\s*$/);
+    if (m && parseInt(m[1], 10) > max) max = parseInt(m[1], 10);
+  });
+  return prefix + '-' + pad_(max + 1, 4);
+}
+
+function saveCliente(c) {
+  exigirAcceso_();
+  return conLock_(function () {
+    var sh = getSheet_(SHEET_CLIENTS);
+    var valores = {
+      [COL_NOM_]: String(c.Nom || '').trim(), 'NIF': c.NIF || '', 'Adreça': c.Direccion || '',
+      'C.P.': c.CP || '', 'Municipi': c.Municipio || '', 'Provincia': c.Provincia || '',
+      'Telf.': c.Telefono || '', 'Email': c.Email || '', '% IRPF': Number(c.IRPF || 0) / 100
+    };
+    // Persona de contacto y notas: opcionales; solo se escriben si llegan en la petición
+    if (c.Persona !== undefined) valores['Persona contacte'] = String(c.Persona || '');
+    if (c.Notas !== undefined) valores['Notas'] = String(c.Notas || '');
+    var textos = ['NIF', 'C.P.', 'Telf.'];
+    if (c.ID) {
+      var f = buscarFila_(SHEET_CLIENTS, 'ID Client', c.ID);
+      if (!f) throw new Error('Cliente no encontrado: ' + c.ID);
+      Object.keys(valores).forEach(function (k) {
+        if (!f.d.map[k]) return;
+        var cell = sh.getRange(f.row._row, f.d.map[k]);
+        if (textos.indexOf(k) > -1) cell.setNumberFormat('@');
+        cell.setValue(textos.indexOf(k) > -1 ? valores[k] : seguro_(valores[k]));
+      });
+      return { ok: true, id: c.ID };   // los documentos ya emitidos NO cambian
+    }
+    return { ok: true, id: crearFilaCliente_(valores, textos) };
+  });
+}
+
+/** Crea una fila de cliente con el siguiente ID correlativo libre (CLI-xxxx = máximo + 1).
+ *  Sin bloqueo propio: quien la llama ya debe tener el LockService. */
+function crearFilaCliente_(valores, textos) {
+  var sh = getSheet_(SHEET_CLIENTS);
+  var id = nextId_(sh, 'ID Client', 'CLI');
+  valores['ID Client'] = id; valores['Requereix Pressupost'] = 'No';
+  var n = appendByHeader_(sh, valores, textos);
+  return id;
+}
+
+/* ======================= leads ======================= */
+
+var LEAD_CLIENT_ = 'Client';   // valor de "Estat lead" que significa "ya es cliente"
+
+function saveLead(l) {
+  exigirAcceso_();
+  return conLock_(function () {
+    var sh = getSheet_(SHEET_LEADS);
+    var valores = {
+      [COL_NOM_]: String(l.Nom || '').trim(), 'Procedencia': l.Procedencia || '', 'Adreça': l.Direccion || '',
+      'C.P.': l.CP || '', 'Municipi': l.Municipio || '', 'Provincia': l.Provincia || '', 'NIF': l.NIF || '',
+      'Telf.': l.Telefono || '', 'Email': l.Email || ''
+    };
+    if (l.Persona !== undefined) valores['Persona contacte'] = String(l.Persona || '');
+    if (l.Servei !== undefined) valores['Servei'] = String(l.Servei || '');
+    if (l.Notas !== undefined) valores['Notas'] = String(l.Notas || '');
+    var textos = ['NIF', 'C.P.', 'Telf.'];
+    var id, estatAnterior = '';
+    if (l.ID) {
+      var f = buscarFila_(SHEET_LEADS, 'ID Lead', l.ID);
+      if (!f) throw new Error('Lead no encontrado: ' + l.ID);
+      estatAnterior = String(val_(f.row.raw, f.d.map, 'Estat'));
+      if (l.Estat !== undefined) valores['Estat'] = l.Estat;
+      Object.keys(valores).forEach(function (k) {
+        if (!f.d.map[k]) return;
+        var cell = sh.getRange(f.row._row, f.d.map[k]);
+        if (textos.indexOf(k) > -1) cell.setNumberFormat('@');
+        cell.setValue(textos.indexOf(k) > -1 ? valores[k] : seguro_(valores[k]));
+      });
+      id = l.ID;
+    } else {
+      id = nextId_(sh, 'ID Lead', 'LEAD');
+      valores['ID Lead'] = id; valores['Estat'] = l.Estat || 'Contacte';
+      appendByHeader_(sh, valores, textos);
+    }
+    var res = { ok: true, id: id };
+    // Si el lead PASA a "Client" (no estaba ya como Client), se crea el cliente automáticamente
+    if (!l.NoConvertir && valores['Estat'] === LEAD_CLIENT_ && estatAnterior !== LEAD_CLIENT_) {
+      var conv = convertirLeadInterno_(id, false);
+      if (conv.duplicado) res.duplicado = conv.duplicado; else res.clienteId = conv.clienteId;
+    }
+    return res;
+  });
+}
+
+/** Convierte un lead en cliente copiando sus datos. Devuelve {ok, clienteId} o {ok:false, duplicado}. */
+function convertirLeadInterno_(idLead, forzar) {
+  var f = buscarFila_(SHEET_LEADS, 'ID Lead', idLead);
+  if (!f) throw new Error('Lead no encontrado: ' + idLead);
+  var g = function (k) { return val_(f.row.raw, f.d.map, k); };
+  if (String(g('ID Client generat')) !== '') throw new Error('Este lead ya se convirtió en el cliente ' + g('ID Client generat') + '.');
+  var nif = String(g('NIF')).toUpperCase().replace(/[\s.\-]/g, '');
+  if (nif && !forzar) {
+    var dc = sheetRows_(getSheet_(SHEET_CLIENTS));
+    for (var i = 0; i < dc.rows.length; i++) {
+      var nifC = String(val_(dc.rows[i].raw, dc.map, 'NIF')).toUpperCase().replace(/[\s.\-]/g, '');
+      if (nifC === nif) return { ok: false, duplicado: { id: val_(dc.rows[i].raw, dc.map, 'ID Client'), nombre: nombreFila_(dc.rows[i].raw, dc.map) } };
+    }
+  }
+  var valores = {
+    [COL_NOM_]: nombreFila_(f.row.raw, f.d.map), 'NIF': g('NIF'), 'Adreça': g('Adreça'), 'C.P.': g('C.P.'),
+    'Municipi': g('Municipi'), 'Provincia': g('Provincia'), 'Telf.': g('Telf.'), 'Email': g('Email'),
+    'Persona contacte': g('Persona contacte'), 'Notas': g('Notas'), '% IRPF': 0
+  };
+  var clienteId = crearFilaCliente_(valores, ['NIF', 'C.P.', 'Telf.']);
+  if (f.d.map['Estat']) f.sh.getRange(f.row._row, f.d.map['Estat']).setValue(LEAD_CLIENT_);
+  if (f.d.map['ID Client generat']) {
+    var cell = f.sh.getRange(f.row._row, f.d.map['ID Client generat']);
+    cell.setNumberFormat('@'); cell.setValue(clienteId);
+  }
+  return { ok: true, clienteId: clienteId };
+}
+
+function convertirLeadACliente(idLead, forzar) {
+  exigirAcceso_();
+  return conLock_(function () { return convertirLeadInterno_(idLead, !!forzar); });
+}
+
+function saveCampoLead(id, campo, valor) {
+  exigirAcceso_();
+  if (['Persona contacte', 'Notas'].indexOf(campo) < 0) throw new Error('Campo no permitido: ' + campo);
+  return conLock_(function () {
+    var f = buscarFila_(SHEET_LEADS, 'ID Lead', id);
+    if (!f) throw new Error('Lead no encontrado: ' + id);
+    if (!f.d.map[campo]) throw new Error('No existe la columna "' + campo + '" en la hoja Leads.');
+    var cell = f.sh.getRange(f.row._row, f.d.map[campo]);
+    cell.setNumberFormat('@'); cell.setValue(String(valor || ''));
+    return { ok: true, id: id };
+  });
+}
+
+function deleteLead(id) {
+  exigirAcceso_();
+  if (filaDeId_(getSheet_(SHEET_PRESUPUESTOS), 'ID Client', id)) throw new Error('Este lead tiene presupuestos y no se puede borrar.');
+  return borrarPorId_(SHEET_LEADS, 'ID Lead', id);
+}
+
+/* ======================= control de horas ======================= */
+
+/** Letra de columna (A, B, ..., AA) a partir del número */
+function colLetra_(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+
+/** Fórmula INDEX/MATCH para traer un dato de otra pestaña (igual que las filas existentes) */
+function formulaBuscar_(hojaOrigen, colDevuelve, colClave, celdaClave) {
+  var m = headerMap_(getSheet_(hojaOrigen));
+  if (!m[colDevuelve] || !m[colClave]) return '';
+  var A = colLetra_(m[colDevuelve]), K = colLetra_(m[colClave]);
+  return '=IFERROR(INDEX(' + hojaOrigen + '!$' + A + ':$' + A + ',MATCH(' + celdaClave + ',' + hojaOrigen + '!$' + K + ':$' + K + ',0)),"")';
+}
+
+/** Rellena en la fila n la columna de fórmula (Nom complet / Servei_Producte).
+ *  1) Copia la fórmula de la fila anterior (no depende del idioma de la hoja).
+ *  2) Si no hay fórmula que copiar, la escribe; si la hoja la rechaza (#ERROR!), repite con ";". */
+function ponerFormulaHora_(sh, n, map, colDestino, hojaOrigen, colDevuelve, colClave) {
+  var col = map[colDestino];
+  if (!col || !map['ID Client']) return;
+  for (var r = n - 1; r >= 2; r--) {
+    if (sh.getRange(r, col).getFormula()) {
+      sh.getRange(r, col).copyTo(sh.getRange(n, col), SpreadsheetApp.CopyPasteType.PASTE_FORMULA, false);
+      return;
+    }
+  }
+  var claveCol = (colClave === 'ID Client') ? map['ID Client'] : map['ID Producte'];
+  if (!claveCol) return;
+  var f = formulaBuscar_(hojaOrigen, colDevuelve, colClave, colLetra_(claveCol) + n);
+  if (!f) return;
+  var cell = sh.getRange(n, col);
+  cell.setFormula(f);
+  SpreadsheetApp.flush();
+  if (String(cell.getDisplayValue()).charAt(0) === '#') cell.setFormula(f.replace(/,/g, ';'));
+}
+
+function saveHora(h) {
+  exigirAcceso_();
+  return conLock_(function () {
+    var sh = getSheet_(SHEET_HORAS);
+    var horas = parseEuro_(h.Horas);
+    if (!(horas > 0)) throw new Error('Indica las horas trabajadas (mayor que 0).');
+    if (!h.IDClient) throw new Error('Selecciona un cliente.');
+    if (!h.IDProducto) throw new Error('Selecciona un producto o servicio.');
+    var valores = {
+      'Data': parseFecha_(h.Fecha), 'ID Client': String(h.IDClient), 'Hores': horas,
+      'ID Producte': String(h.IDProducto), 'Notas': String(h.Notas || '')
+    };
+    var map = headerMap_(sh);
+    if (h.ID) {
+      var f = buscarFila_(SHEET_HORAS, 'ID Hores', h.ID);
+      if (!f) throw new Error('Registro de horas no encontrado: ' + h.ID);
+      Object.keys(valores).forEach(function (k) {
+        if (!f.d.map[k]) return;
+        var cell = sh.getRange(f.row._row, f.d.map[k]);
+        if (k === 'Data') cell.setNumberFormat(FORMATO_FECHA_);
+        cell.setValue(seguro_(valores[k]));
+      });
+      return { ok: true, id: h.ID };   // Nom complet y Servei_Producte se recalculan solos
+    }
+    var id = nextId_(sh, 'ID Hores', 'HOR');
+    valores['ID Hores'] = id;
+    var n = appendByHeader_(sh, valores, []);
+    ponerFormulaHora_(sh, n, map, 'Nom complet', SHEET_CLIENTS, COL_NOM_, 'ID Client');
+    ponerFormulaHora_(sh, n, map, 'Servei_Producte', SHEET_PRODUCTOS, 'Servei_Producte', 'ID Producte');
+    return { ok: true, id: id };
+  });
+}
+
+function deleteHora(id) {
+  exigirAcceso_();
+  return borrarPorId_(SHEET_HORAS, 'ID Hores', id);
+}
+
+function saveContactoCliente(id, persona) {
+  exigirAcceso_();
+  return conLock_(function () {
+    var f = buscarFila_(SHEET_CLIENTS, 'ID Client', id);
+    if (!f) throw new Error('Cliente no encontrado: ' + id);
+    if (!f.d.map['Persona contacte']) throw new Error('No existe la columna "Persona contacte" en la hoja Clients.');
+    f.sh.getRange(f.row._row, f.d.map['Persona contacte']).setValue(seguro_(String(persona || '')));
+    return { ok: true, id: id };
+  });
+}
+
+function saveNotasCliente(id, notas) {
+  exigirAcceso_();
+  return conLock_(function () {
+    var f = buscarFila_(SHEET_CLIENTS, 'ID Client', id);
+    if (!f) throw new Error('Cliente no encontrado: ' + id);
+    if (!f.d.map['Notas']) throw new Error('No existe la columna "Notas" en la hoja Clients.');
+    var cell = f.sh.getRange(f.row._row, f.d.map['Notas']);
+    cell.setNumberFormat('@');
+    cell.setValue(String(notas || ''));
+    return { ok: true, id: id };
+  });
+}
+
+function deleteCliente(id) {
+  exigirAcceso_();
+  var usado = [[SHEET_FACTURAS, 'ID Client'], [SHEET_PRESUPUESTOS, 'ID Client']].some(function (p) {
+    return !!filaDeId_(getSheet_(p[0]), p[1], id);
+  });
+  if (usado) throw new Error('Este cliente tiene facturas o presupuestos y no se puede borrar.');
+  return borrarPorId_(SHEET_CLIENTS, 'ID Client', id);
+}
+
+function saveProducto(p) {
+  exigirAcceso_();
+  return conLock_(function () {
+    var sh = getSheet_(SHEET_PRODUCTOS);
+    var valores = {
+      'Servei': p.Nombre || '', 'Servei_Producte': p.Nombre || '', 'Tipus': p.Tipo || '',
+      'Preu_Unitari': Number(p.Precio || 0), 'IVA_Actual': Number(p.IVA === undefined ? 21 : p.IVA) / 100
+    };
+    if (p.ID) {
+      var f = buscarFila_(SHEET_PRODUCTOS, 'ID Producte', p.ID);
+      if (!f) throw new Error('Producto no encontrado: ' + p.ID);
+      Object.keys(valores).forEach(function (k) { if (f.d.map[k]) sh.getRange(f.row._row, f.d.map[k]).setValue(seguro_(valores[k])); });
+      return { ok: true, id: p.ID };   // las líneas ya emitidas conservan su precio
+    }
+    var id = nextId_(sh, 'ID Producte', 'PROD');
+    valores['ID Producte'] = id;
+    appendByHeader_(sh, valores);
+    return { ok: true, id: id };
+  });
+}
+
+function deleteProducto(id) {
+  exigirAcceso_();
+  // las líneas históricas guardan su propia descripción y precio
+  return borrarPorId_(SHEET_PRODUCTOS, 'ID Producte', id);
+}
+
+/* ======================= datos de ejemplo ======================= */
+
+/** Rellena una hoja VACÍA con una empresa y clientes inventados, usando las mismas funciones que la app.
+ *  Si ya hay clientes o documentos no hace nada, para no mezclar pruebas con facturas reales. */
+function cargarDatosEjemplo() {
+  exigirAcceso_();
+  prepararHoja_();
+  if (readClientes_().length || readFacturas_().length || readPresupuestos_().length || readEmpresa_().NIF) {
+    throw new Error('Esta hoja ya tiene datos. Los datos de ejemplo solo se cargan en una hoja vacía.');
+  }
+  var dia = function (n) { var d = new Date(); d.setDate(d.getDate() - n); return Utilities.formatDate(d, TZ_, 'yyyy-MM-dd'); };
+  saveEmpresa({
+    NombreComercial: 'Instalaciones Ejemplo', NombreFiscal: 'Marta Ejemplo Ficticia', NIF: '12345678Z', Direccion: 'Calle Inventada, 1',
+    CP: '08001', Municipio: 'Barcelona', Provincia: 'Barcelona', Telefono: '600 000 000', Email: 'marta@example.com',
+    IBAN: 'ES9121000418450200051332', Bizum: '600 000 000'
+  });
+  var cli = [
+    ['Comunidad Prueba 12', 'H12345674', 'Calle Muestra, 12', '08002', 'Barcelona', 'Barcelona', 'comunidad@example.com', 0],
+    ['Cafetería Demo, S.L.', 'B12345674', 'Plaza Ficticia, 3', '08201', 'Sabadell', 'Barcelona', 'cafeteria@example.com', 15],
+    ['Laura Modelo Prueba', '00000000T', 'Avenida Simulada, 45', '17001', 'Girona', 'Girona', 'laura@example.com', 0]
+  ].map(function (c) {
+    return saveCliente({ Nom: c[0], NIF: c[1], Direccion: c[2], CP: c[3], Municipio: c[4], Provincia: c[5], Email: c[6], IRPF: c[7] }).id;
+  });
+  saveLead({ Nom: 'Taller Imaginario', Procedencia: 'Recomanació', Email: 'taller@example.com', Servei: 'Revisión anual', Estat: 'Interessat' });
+  saveLead({ Nom: 'Panadería Supuesta', Procedencia: 'Formulari', Email: 'panaderia@example.com', Servei: 'Instalación eléctrica', Estat: 'Contacte' });
+  var prods = [['Instalación eléctrica', 450, 21], ['Hora de mano de obra', 38, 21], ['Revisión anual', 120, 21], ['Reforma en vivienda', 980, 10]];
+  var ids = prods.map(function (p) { return saveProducto({ Nombre: p[0], Tipo: 'Servei', Precio: p[1], IVA: p[2] }).id; });
+  var linea = function (i, cant, dto) { return { productoId: ids[i], descripcion: prods[i][0], cantidad: cant, precio: prods[i][1], dto: dto || 0, ivaPct: prods[i][2] }; };
+  var fac = [
+    [150, 0, [linea(0, 1), linea(1, 6)]], [118, 1, [linea(2, 1)]], [84, 2, [linea(3, 1), linea(1, 10, 5)]],
+    [55, 1, [linea(1, 8)]], [24, 0, [linea(2, 2)]], [6, 1, [linea(0, 2, 10)]]
+  ].map(function (f) {
+    return guardarDocumento({ tipo: 'Factura', fecha: dia(f[0]), fechaFin: dia(f[0] - 30), clienteId: cli[f[1]], items: f[2] }).numero;
+  });
+  fac.slice(0, 4).forEach(function (n) { actualizarEstado(n, 'Factura', 'Cobrada'); });
+  guardarDocumento({ tipo: 'Presupuesto', fecha: dia(9), clienteId: cli[2], items: [linea(3, 1), linea(2, 1)], notas: 'Presupuesto válido durante 30 días desde la fecha de emisión.' });
+  guardarDocumento({ tipo: 'Presupuesto', fecha: dia(2), clienteId: 'LEAD-0001', items: [linea(2, 1), linea(1, 3)], notas: 'Presupuesto válido durante 30 días desde la fecha de emisión.' });
+  [[20, 0, 1, 6], [13, 1, 1, 4.5], [5, 2, 3, 7]].forEach(function (h) {
+    saveHora({ Fecha: dia(h[0]), IDClient: cli[h[1]], IDProducto: ids[h[2]], Horas: h[3] });
+  });
+  return { ok: true };
+}
