@@ -29,7 +29,7 @@ Las pestañas de la hoja se crean solas la primera vez. Para ver la app con dato
 
 1. En Apps Script, sustituye todo el contenido de `Código.gs` y de `Index` por el de los archivos nuevos, los dos a la vez, y guarda.
 2. **Implementar > Gestionar implementaciones > Editar (lápiz) > Versión: Nueva versión > Implementar**. La URL no cambia.
-3. Abre la app. Si la hoja se creó con la primera versión, en catalán, sus pestañas, columnas y estados pasan solos a español sin perder datos.
+3. Recarga la hoja de cálculo. Si se creó con la primera versión, en catalán, sus pestañas, columnas y estados pasan solos a español sin perder datos.
 
 ## Datos de tu empresa
 

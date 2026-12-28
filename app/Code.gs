@@ -180,12 +180,13 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-/** Menú dentro de la hoja de cálculo. */
+/** Al abrir o recargar la hoja: pone el menú y, si la hoja es de la versión en catalán, la traduce. */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Gestiona tu negocio')
     .addItem('1. Preparar la hoja', 'prepararHoja')
     .addItem('2. Cargar datos de ejemplo (solo para probar)', 'cargarDatosEjemplo')
     .addToUi();
+  if (getSS_().getSheetByName('Clients')) conLock_(traducirHoja_);
 }
 
 /* ======================= preparación de la hoja ======================= */
@@ -303,7 +304,12 @@ function prepararHoja_() {
     });
   });
 }
-function prepararHoja() { exigirAcceso_(); prepararHoja_(); return { ok: true }; }
+function prepararHoja() {
+  exigirAcceso_();
+  prepararHoja_();
+  getSS_().toast('La hoja está lista, con las pestañas y columnas en español.', 'Gestiona tu negocio');
+  return { ok: true };
+}
 
 /* ======================= datos de la empresa ======================= */
 

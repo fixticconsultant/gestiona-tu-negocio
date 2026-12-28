@@ -130,11 +130,12 @@ function crearSimulador(opciones) {
         getActiveSpreadsheet: function () {
           return {
             getSheetByName: function (n) { return hojas[n] ? hoja(n) : null; },
+            toast: function () {},
             getSheets: function () { return orden.map(hoja); },
             insertSheet: function (n) { hojas[n] = { filas: [], formulas: {}, maxR: 1000, maxC: 26 }; orden.push(n); return hoja(n); }
           };
         },
-        flush: function () {}, CopyPasteType: {}, getUi: function () { throw new Error('Sin menú en el simulador'); }
+        flush: function () {}, CopyPasteType: {}, getUi: function () { var m = { createMenu: function () { return m; }, addItem: function () { return m; }, addToUi: function () {} }; return m; }
       },
       LockService: { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } },
       PropertiesService: { getScriptProperties: function () { return { getProperty: function (k) { return props[k] || null; }, setProperty: function (k, v) { props[k] = v; } }; } },

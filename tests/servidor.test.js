@@ -134,3 +134,11 @@ test('lo que se escribe en la hoja está en español', () => {
   const h = a.sim.hojas(), txt = [...Object.keys(h), ...Object.values(h).flatMap(x => x.filas.flat())].join('|');
   assert.doesNotMatch(txt, /ç|·l|Pressup|Factures|Clients|Producte|Hores|Servei|Estat|Tipus|Pendent|Emissor|Adre|Raó|Import(\||$| I)|Preu|Dte_/);
 });
+test('basta con recargar la hoja de cálculo para que se traduzca', () => {
+  const a = app(true);
+  a.sim.cargar(fs.readFileSync(path.join(__dirname, 'datos/hoja-en-catalan.json'), 'utf8'));
+  a.f('onOpen');
+  assert.ok(a.sim.hojas()['Clientes'] && !a.sim.hojas()['Clients']);
+  assert.equal(a.sim.hojas()['IRPF'].filas[0][4], 'Importe IRPF');
+  assert.equal(a.f('getAllData').documentos.length, 9);
+});
