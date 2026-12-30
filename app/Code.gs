@@ -180,13 +180,12 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
-/** Al abrir o recargar la hoja: pone el menú y, si la hoja es de la versión en catalán, la traduce. */
+/** Al abrir o recargar la hoja: pone el menú. */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Gestiona tu negocio')
     .addItem('1. Preparar la hoja', 'prepararHoja')
     .addItem('2. Cargar datos de ejemplo (solo para probar)', 'cargarDatosEjemplo')
     .addToUi();
-  if (getSS_().getSheetByName('Clients')) conLock_(traducirHoja_);
 }
 
 /* ======================= preparación de la hoja ======================= */
@@ -223,69 +222,9 @@ function hojaPreparada_() {
   return ESQUEMA_.every(function (e) { return hay[e[0]]; }) && !!headerMap_(getSheet_(SHEET_FACTURAS))['NIF emisor'];
 }
 
-/* ----- hojas creadas con la primera versión, que tenía pestañas y columnas en catalán ----- */
-var PESTANAS_CA_ = {
-  'Clients': 'Clientes', 'Productes': 'Productos', 'Pressupostos': 'Presupuestos', 'Factures': 'Facturas',
-  'Linies': 'Líneas', 'Control hores': 'Control de horas', 'Config': 'Configuración'
-};
-var CABECERAS_CA_ = {
-  'ID Client generat': 'ID Cliente generado', 'ID Client': 'ID Cliente', 'Nom / Raó Social': 'Nombre / Razón social', 'Nom complet': 'Nombre completo',
-  'Nom': 'Nombre', 'Cognoms': 'Apellidos', 'Adreça client': 'Dirección cliente', 'NIF client': 'NIF cliente',
-  'Adreça emissor': 'Dirección emisor', 'NIF emissor': 'NIF emisor', 'IBAN emissor': 'IBAN emisor', 'Bizum emissor': 'Bizum emisor',
-  'Emissor': 'Emisor', 'Adreça': 'Dirección', 'Municipi': 'Municipio', 'Telf.': 'Teléfono',
-  'Persona contacte': 'Persona de contacto', 'Servei_Producte': 'Servicio_Producto', 'Servei': 'Servicio', 'Estat': 'Estado',
-  'ID Producte': 'ID Producto', 'Preu_Unitari': 'Precio_Unitario', 'Tipus': 'Tipo', 'Any': 'Año',
-  'ID_Pressupost': 'ID_Presupuesto', 'Data Vencimient': 'Fecha vencimiento', 'Data': 'Fecha', 'Client': 'Cliente',
-  'Base_Imposable': 'Base_Imponible', 'Comentaris': 'Comentarios', 'Factures': 'Facturas', 'Motiu': 'Motivo',
-  'ID_Document': 'ID_Documento', 'Descripcio': 'Descripción', 'Quantitat': 'Cantidad', 'Dte_pct': 'Dto_pct',
-  'Import IVA': 'Importe IVA', 'Import IRPF': 'Importe IRPF', 'Import': 'Importe', 'ID Hores': 'ID Horas',
-  'Hores': 'Horas', 'Camp': 'Campo', 'Tipus IVA': 'Tipos IVA', 'Estat lead': 'Estado lead',
-  'Estat pressupost': 'Estado presupuesto', 'Estat factura': 'Estado factura'
-};
-var VALORES_CA_ = {
-  'Contacte': 'Contacto', 'Interessat': 'Interesado', 'Client': 'Cliente', 'Cancel·lat': 'Cancelado',
-  'Formulari': 'Formulario', 'Recomanació': 'Recomendación', 'Contactes': 'Contactos', 'Prospecte': 'Prospecto',
-  'Esborrany': 'Borrador', 'Emesa': 'Emitida', 'Pendent de cobrar': 'Pendiente de cobro', 'Anul·lada': 'Anulada',
-  'Rebut': 'Recibido', 'Acceptat': 'Aceptado', 'Rebutjat': 'Rechazado', 'Ordinària': 'Ordinaria',
-  'Servei': 'Servicio', 'Formació': 'Formación', 'Pressupost': 'Presupuesto', 'Si': 'Sí'
-};
-/** Columnas (ya en español) cuyos valores son de una lista fija y también se traducen. */
-var COLS_LISTA_ = {
-  'Leads': ['Estado', 'Procedencia'], 'Productos': ['Tipo'], 'Presupuestos': ['Estado', 'Enviada'],
-  'Facturas': ['Tipo', 'Estado', 'Enviada'], 'Líneas': ['Tipo'],
-  'Configuración': ['Estado lead', 'Procedencia', 'Estado presupuesto', 'Estado factura']
-};
-
-/** Traduce una hoja antigua sin mover ni borrar filas. El nombre de la pestaña se cambia al final:
- *  si se interrumpe a medias, la próxima vez continúa donde estaba. */
-function traducirHoja_() {
-  var pestanas = Object.keys(PESTANAS_CA_).concat(['Empresa', 'Leads', 'IVA', 'IRPF']);
-  pestanas.forEach(function (viejo) {
-    var nuevo = PESTANAS_CA_[viejo] || viejo, sh = getSS_().getSheetByName(viejo);
-    if (!sh || (nuevo !== viejo && getSS_().getSheetByName(nuevo))) return;
-    var map = headerMap_(sh);
-    Object.keys(map).forEach(function (c) {
-      if (CABECERAS_CA_[c] && !map[CABECERAS_CA_[c]]) sh.getRange(1, map[c]).setValue(CABECERAS_CA_[c]);
-    });
-    map = headerMap_(sh);
-    var filas = sh.getLastRow() - 1;
-    (COLS_LISTA_[nuevo] || []).forEach(function (c) {
-      if (!map[c] || filas < 1) return;
-      var r = sh.getRange(2, map[c], filas, 1), cambia = false;
-      var v = r.getValues().map(function (f) {
-        if (Object.prototype.hasOwnProperty.call(VALORES_CA_, f[0])) { cambia = true; return [VALORES_CA_[f[0]]]; }
-        return f;
-      });
-      if (cambia) r.setValues(v);
-    });
-    if (nuevo !== viejo) sh.setName(nuevo);
-  });
-}
-
 /** Crea lo que falte. No borra ni cambia nada de lo que ya exista. */
 function prepararHoja_() {
   conLock_(function () {
-    traducirHoja_();
     ESQUEMA_.forEach(function (e) {
       var nombre = e[0], cols = e[1], sh = getSS_().getSheetByName(nombre), nueva = !sh;
       if (nueva) sh = getSS_().insertSheet(nombre);
