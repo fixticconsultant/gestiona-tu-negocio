@@ -19,7 +19,10 @@
   *{box-sizing:border-box;}
   body{margin:0;font-family:Helvetica,Arial,"Liberation Sans",sans-serif;background:var(--ivory);color:#1c1c1c;padding:28px 16px 60px;}
   .wrap{max-width:1680px;margin:0 auto;}
-  #clientesTable th,#clientesTable td,#productosTable th,#productosTable td,#historialTable th,#historialTable td,#page-iva table th,#page-iva table td,#page-irpf table th,#page-irpf table td{white-space:nowrap;}
+  #clientesTable th,#clientesTable td,#productosTable th,#productosTable td,#historialTable th,#historialTable td,#page-iva table th,#page-iva table td,#page-irpf table th,#page-irpf table td,#provTable th,#provTable td{white-space:nowrap;}
+  .grid2>.card{min-width:0;}
+  #historialTable td select{width:auto;padding:8px 26px 8px 8px;}
+  #historialTable th:nth-child(6),#historialTable th:nth-child(7){width:1%;}
   #clientesTable td:last-child,#productosTable td:last-child{text-align:right;}
   .brandbar{background:var(--navy);border-radius:14px;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:16px;}
   .doctype-toggle{display:flex;background:#f0ece2;border-radius:999px;padding:4px;gap:4px;width:fit-content;margin-bottom:18px;}
@@ -79,12 +82,13 @@
   .stat-card .label{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--navy-soft);font-weight:700;}
   .stat-card .value{font-size:22px;font-weight:700;color:var(--navy);margin-top:4px;}
   .stat-card .value.orange{color:#c07a2f;}
-  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-  .bar-label{width:180px;flex-shrink:0;font-size:12.5px;color:var(--navy-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .bar-track{flex:1;background:#f0ece2;border-radius:6px;height:16px;overflow:hidden;}
+  .bars{display:grid;grid-template-columns:minmax(0,180px) minmax(40px,1fr) max-content;align-items:center;gap:10px;}
+  .bar-row{display:contents;}
+  .bar-label{font-size:12.5px;color:var(--navy-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-track{background:#f0ece2;border-radius:6px;height:16px;overflow:hidden;}
   .bar-fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--navy-soft));border-radius:6px;}
   .bar-fill.orange{background:linear-gradient(90deg,#c07a2f,var(--orange));}
-  .bar-value{width:90px;flex-shrink:0;text-align:right;font-size:12.5px;font-weight:700;color:var(--navy);}
+  .bar-value{text-align:right;white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--navy);}
   .empty-note{color:#8a8a8a;font-size:12.5px;padding:10px 0;}
   .overlay{display:none;position:fixed;inset:0;background:rgba(28,32,38,.55);align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow-y:auto;}
   .overlay.open{display:flex;}
@@ -119,8 +123,8 @@
     .hint{text-align:left;}
     .filters .field{min-width:calc(50% - 6px);flex:1 1 calc(50% - 6px);}
     .stat-card .value{font-size:19px;}
-    .bar-label{width:100px;font-size:11.5px;}
-    .bar-value{width:78px;font-size:11.5px;}
+    .bars{grid-template-columns:minmax(0,100px) minmax(40px,1fr) max-content;}
+    .bar-label,.bar-value{font-size:11.5px;}
     .overlay{padding:10px 6px;}
     .modal{padding:16px;max-height:calc(100vh - 20px);}
     .db-form{grid-template-columns:1fr 1fr;}
@@ -143,22 +147,26 @@
     #historialTable{min-width:0!important;}
     #historialTable thead{display:none;}
     #historialTable, #historialTable tbody{display:block;}
-    #historialTable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fff!important;}
+    #historialTable tr{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:6px 10px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fff!important;}
     #historialTable td{display:block;padding:0;border:none;background:transparent!important;text-align:left!important;}
     #historialTable td::before{content:attr(data-label);display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--navy-soft);margin-bottom:2px;}
+    #historialTable td:nth-child(4){white-space:normal;overflow-wrap:anywhere;}
+    #historialTable td select{width:100%;font-size:14px;padding:8px 4px 8px 8px;}
+    #historialTable td:nth-child(6){grid-column:1;}
     #historialTable td.h-num{font-weight:700;color:var(--navy);}
     #historialTable td.h-acc{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;white-space:normal;}
     #historialTable td.h-acc::before{display:none;}
     #historialTable td.h-acc .mini-btn{padding:10px 14px;}
   }
 
-  select.st-borrador,select.st-emitida,select.st-pendiente,select.st-cobrada,select.st-anulada{font-weight:700;border-width:1px;}
+  select.st-borrador,select.st-enviado,select.st-respuesta,select.st-pendiente,select.st-cobrada,select.st-anulada{font-weight:700;border-width:1px;}
   select.st-borrador{background-color:#FDE3C8;color:#7A3F08;border-color:#F4A261;}
-  select.st-emitida{background-color:#D6E6FA;color:#123F78;border-color:#6FA3E0;}
+  select.st-respuesta{background-color:#FFF3C4;color:#6B5200;border-color:#E3C34A;}
+  select.st-enviado{background-color:#D6E6FA;color:#123F78;border-color:#6FA3E0;}
   select.st-pendiente{background-color:#FAD7D4;color:#8E1B1B;border-color:#E27C76;}
   select.st-cobrada{background-color:#D3EFDA;color:#17602E;border-color:#6CC285;}
   select.st-anulada{background-color:#E2E3E5;color:#4A4D52;border-color:#A9ACB1;}
-  select.st-borrador option,select.st-emitida option,select.st-pendiente option,select.st-cobrada option,select.st-anulada option{background:#fff;color:#222;font-weight:400;}
+  select.st-borrador option,select.st-enviado option,select.st-respuesta option,select.st-pendiente option,select.st-cobrada option,select.st-anulada option{background:#fff;color:#222;font-weight:400;}
   .filters .hist-export{margin-left:auto;align-self:flex-end;min-width:0;}
   @media (max-width:760px){.filters .hist-export{flex:1 1 100%;min-width:100%;} .filters .hist-export .mini-btn{width:100%;}}
   .home-btn.wide{grid-column:auto;min-height:150px;}
@@ -256,7 +264,8 @@
   .dh-leg i{width:10px;height:10px;border-radius:50%;flex:0 0 10px;}
   .dh-leg .it span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .dh-leg .it span.h{margin-left:auto;color:var(--navy-soft);white-space:nowrap;padding-left:8px;}
-  .dh-pie{flex:0 0 auto;}
+  .dh-pie{flex:0 1 auto;} .dh-pie svg{display:block;max-width:100%;height:auto;}
+  .dh-tbl tfoot td{position:sticky;bottom:0;background:#f6f3ec;font-weight:700;color:var(--navy);border-top:1px solid var(--line);border-bottom:none;}
   .dh-tbl{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:10px;}
   .dh-tbl table{width:100%;border-collapse:collapse;}
   .dh-tbl th{position:sticky;top:0;background:#fff;text-align:left;font-size:12.5px;color:var(--navy-soft);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;}
@@ -276,7 +285,7 @@
   #leadsTable td:nth-child(2),#leadsTable td:nth-child(7){max-width:140px;overflow:hidden;text-overflow:ellipsis;}
   #leadsTable th:nth-child(12),#leadsTable td:nth-child(12){width:100px;max-width:100px;overflow:hidden;text-overflow:ellipsis;}
   #leadsTable th:nth-child(13),#leadsTable td:nth-child(13){width:72px;max-width:72px;}
-  #horasTable td.num,#horasTable th.num{text-align:right;}
+  #horasTable td.num,#horasTable th.num,#provTable td.num,#provTable th.num{text-align:right;}
   .cli-count{font-size:12.5px;color:var(--navy-soft);}
   .imp-sum{font-size:13.5px;color:var(--navy);margin:0 0 8px;line-height:1.5;}
   .imp-sum .warn{color:#a31f4a;}
@@ -311,11 +320,13 @@
     </div>
     <nav class="home-grid">
       <button class="home-btn primary" type="button" onclick="showPage('nuevo')"><span class="ic">📝</span><span data-i18n="home.nuevo">Nuevo documento</span></button>
-      <button class="home-btn" type="button" onclick="showPage('historial')"><span class="ic">🗂</span><span data-i18n="home.historial">Histórico</span></button>
+      <button class="home-btn" type="button" onclick="showPage('histfac')"><span class="ic">🗂</span><span data-i18n="home.histfac">Histórico de facturas</span></button>
+      <button class="home-btn" type="button" onclick="showPage('histpres')"><span class="ic">📋</span><span data-i18n="home.histpres">Histórico de presupuestos</span></button>
       <button class="home-btn" type="button" onclick="showPage('horas')"><span class="ic">⏱</span><span data-i18n="home.horas">Control de horas</span></button>
       <button class="home-btn" type="button" onclick="showPage('leads')"><span class="ic">🎯</span><span data-i18n="home.leads">Gestión de leads</span></button>
       <button class="home-btn" type="button" onclick="showPage('clientes')"><span class="ic">📇</span><span data-i18n="home.clientes">Gestión de clientes</span></button>
       <button class="home-btn" type="button" onclick="showPage('productos')"><span class="ic">🧰</span><span data-i18n="home.productos">Gestión de productos y servicios</span></button>
+      <button class="home-btn" type="button" onclick="showPage('proveedores')"><span class="ic">📥</span><span data-i18n="home.prov">Facturas de proveedores</span></button>
       <button class="home-btn" type="button" onclick="showPage('iva')"><span class="ic">🧾</span><span data-i18n="home.iva">IVA</span></button>
       <button class="home-btn" type="button" onclick="showPage('irpf')"><span class="ic">📑</span><span data-i18n="home.irpf">IRPF</span></button>
       <button class="home-btn" type="button" onclick="showPage('dashboard')"><span class="ic">📊</span><span data-i18n="home.dashboard">Dashboard</span></button>
@@ -428,20 +439,15 @@
     <div class="hint" data-i18n="save.hint"></div>
   </section>
 
-  <!-- ==================== PÁGINA: HISTÓRICO ==================== -->
+  <!-- ==================== PÁGINA: HISTÓRICO (la misma para facturas y presupuestos; ver HIST_TIPO) ==================== -->
   <section class="page" id="page-historial">
-    <div class="pagebar"><button class="back" type="button" onclick="goHome()">← <span data-i18n="nav.home">Inicio</span></button><h1 data-i18n="home.historial">Histórico</h1></div>
+    <div class="pagebar"><button class="back" type="button" onclick="goHome()">← <span data-i18n="nav.home">Inicio</span></button><h1 id="histTitulo"></h1></div>
     <div class="card">
-      <h2 data-i18n="hist.title">Histórico de presupuestos y facturas</h2>
+      <h2 id="histSubtitulo"></h2>
       <div class="filters">
         <div class="field">
           <label style="margin-top:0;" data-i18n="flt.tipo">Tipo</label>
-          <select id="filtroTipo" onchange="renderHistorial()">
-            <option value="" data-i18n="flt.todos">Todos</option>
-            <option value="Presupuesto" data-i18n="flt.pres">Presupuestos</option>
-            <option value="Factura" data-i18n="flt.fac">Facturas</option>
-            <option value="Rectificativa" data-i18n="flt.rect">Rectificativas</option>
-          </select>
+          <select id="filtroTipo" onchange="renderHistorial()"></select>
         </div>
         <div class="field">
           <label style="margin-top:0;" data-i18n="flt.estado">Estado</label>
@@ -475,7 +481,7 @@
       </div>
       <div class="tbl-scroll"><table id="historialTable">
         <thead><tr>
-          <th data-i18n="th.num">Nº</th><th data-i18n="th.tipo">Tipo</th><th data-i18n="th.fecha">Fecha</th><th data-i18n="th.cliente">Cliente</th><th style="text-align:right;" data-i18n="th.total">Total</th><th data-i18n="th.estado">Estado</th><th data-i18n="th.acciones">Acciones</th>
+          <th data-i18n="th.num">Nº</th><th data-i18n="th.tipo">Tipo</th><th data-i18n="th.fecha">Fecha</th><th data-i18n="th.cliente">Cliente</th><th style="text-align:right;" data-i18n="th.total">Total</th><th data-i18n="th.estado">Estado</th><th data-i18n="th.enviado">Enviado</th><th data-i18n="th.acciones">Acciones</th>
         </tr></thead>
         <tbody id="historialBody"></tbody>
       </table></div>
@@ -579,6 +585,27 @@
     </div>
   </section>
 
+  <!-- ==================== PÁGINA: FACTURAS DE PROVEEDORES ==================== -->
+  <section class="page" id="page-proveedores">
+    <div class="pagebar"><button class="back" type="button" onclick="goHome()">← <span data-i18n="nav.home">Inicio</span></button><h1 data-i18n="home.prov">Facturas de proveedores</h1></div>
+    <div class="card">
+      <div class="cli-tools">
+        <input id="provSearch" type="search" data-i18n-ph="pv.search.ph" oninput="renderProvTable()" autocomplete="off">
+        <span id="provCount" class="cli-count"></span>
+        <button class="mini-btn ghost" type="button" onclick="exportarProvExcel()" data-i18n="cli.export">📊 Exportar a Excel</button>
+        <button class="mini-btn" type="button" onclick="nuevaProv()" data-i18n="pv.new">+ Nueva factura</button>
+      </div>
+      <div class="tbl-scroll"><table class="db-table" id="provTable">
+        <thead><tr>
+          <th data-i18n="th.fecha">Fecha</th><th data-i18n="pv.num">Nº factura</th><th data-i18n="pv.prov">Proveedor</th><th data-i18n="pv.nif">NIF proveedor</th>
+          <th class="num" data-i18n="dash.base">Base imponible</th><th class="num">% IVA</th><th class="num">IVA</th><th class="num">IRPF</th><th class="num" data-i18n="pv.total">Total factura</th><th></th>
+        </tr></thead>
+        <tbody id="provBody"></tbody>
+      </table></div>
+      <div id="provEmpty" class="empty-note" style="display:none;"></div>
+    </div>
+  </section>
+
   <!-- ==================== PÁGINA: IVA ==================== -->
   <section class="page" id="page-iva">
     <div class="pagebar"><button class="back" type="button" onclick="goHome()">← <span data-i18n="nav.home">Inicio</span></button><h1>IVA</h1></div>
@@ -673,13 +700,13 @@
       <div class="filters">
         <div class="field"><label style="margin-top:0;" data-i18n="flt.cliente">Cliente</label><select id="dashCliente" onchange="renderDashboard()"></select></div>
         <div class="field"><label style="margin-top:0;" data-i18n="dash.periodo">Periodo</label>
-          <select id="dashPeriodo" onchange="aplicarPeriodoDash()">
+          <select id="dashPeriodo" onchange="aplicarPeriodo('dash')">
             <option value="all" data-i18n="per.all"></option><option value="year" data-i18n="per.year"></option><option value="lastyear" data-i18n="per.lastyear"></option>
             <option value="quarter" data-i18n="per.quarter"></option><option value="month" data-i18n="per.month"></option><option value="custom" data-i18n="per.custom"></option>
           </select></div>
-        <div class="field"><label style="margin-top:0;" data-i18n="flt.desde">Desde</label><input id="dashDesde" type="date" onchange="dashFechaManual()"></div>
-        <div class="field"><label style="margin-top:0;" data-i18n="flt.hasta">Hasta</label><input id="dashHasta" type="date" onchange="dashFechaManual()"></div>
-        <div class="field" style="align-self:flex-end;min-width:0;"><button class="mini-btn ghost" type="button" onclick="limpiarFiltrosDash()" data-i18n="dash.clear">Quitar filtros</button></div>
+        <div class="field"><label style="margin-top:0;" data-i18n="flt.desde">Desde</label><input id="dashDesde" type="date" onchange="fechaManual('dash')"></div>
+        <div class="field"><label style="margin-top:0;" data-i18n="flt.hasta">Hasta</label><input id="dashHasta" type="date" onchange="fechaManual('dash')"></div>
+        <div class="field" style="align-self:flex-end;min-width:0;"><button class="mini-btn ghost" type="button" onclick="limpiarFiltrosPeriodo('dash')" data-i18n="dash.clear">Quitar filtros</button></div>
       </div>
       <div class="stat-grid" id="statGrid" style="margin-bottom:0;"></div>
     </div>
@@ -693,18 +720,50 @@
       <div class="card">
         <h2 data-i18n="dash.topcli">Clientes con más facturación</h2>
         <div class="hint" style="text-align:left;margin:-6px 0 10px;" data-i18n="dash.sumbase">Suma de la base imponible</div>
-        <div id="chartClientes"></div>
+        <div id="chartClientes" class="bars"></div>
         <div id="chartClientesEmpty" class="empty-note" style="display:none;" data-i18n="dash.nofac"></div>
       </div>
       <div class="card">
         <h2 data-i18n="dash.topprod">Productos y servicios más vendidos</h2>
-        <div id="chartProductos"></div>
+        <div id="chartProductos" class="bars"></div>
         <div id="chartProductosEmpty" class="empty-note" style="display:none;" data-i18n="dash.nofac"></div>
       </div>
     </div>
     <div class="card">
       <h2 data-i18n="dash.estado">Estado de las facturas</h2>
-      <div id="chartEstados"></div>
+      <div id="chartEstados" class="bars"></div>
+    </div>
+    <div class="card" id="dpCard">
+      <h2 data-i18n="home.prov">Facturas de proveedores</h2>
+      <div class="filters">
+        <div class="field"><label style="margin-top:0;" data-i18n="pv.prov">Proveedor</label><select id="dpCliente" onchange="renderDashProv()"></select></div>
+        <div class="field"><label style="margin-top:0;" data-i18n="dash.periodo">Periodo</label>
+          <select id="dpPeriodo" onchange="aplicarPeriodo('dp')">
+            <option value="all" data-i18n="per.all"></option><option value="year" data-i18n="per.year"></option><option value="lastyear" data-i18n="per.lastyear"></option>
+            <option value="quarter" data-i18n="per.quarter"></option><option value="month" data-i18n="per.month"></option><option value="custom" data-i18n="per.custom"></option>
+          </select></div>
+        <div class="field"><label style="margin-top:0;" data-i18n="flt.desde">Desde</label><input id="dpDesde" type="date" onchange="fechaManual('dp')"></div>
+        <div class="field"><label style="margin-top:0;" data-i18n="flt.hasta">Hasta</label><input id="dpHasta" type="date" onchange="fechaManual('dp')"></div>
+        <div class="field" style="align-self:flex-end;min-width:0;"><button class="mini-btn ghost" type="button" onclick="limpiarFiltrosPeriodo('dp')" data-i18n="dash.clear">Quitar filtros</button></div>
+      </div>
+      <div class="dh-tbl" id="dpTabla"><table>
+        <thead><tr><th data-i18n="pv.num">Nº factura</th><th data-i18n="th.fecha">Fecha</th><th data-i18n="pv.prov">Proveedor</th><th class="num" data-i18n="dash.base">Base imponible</th><th class="num">IVA</th><th class="num">IRPF</th><th class="num" data-i18n="th.total">Total</th></tr></thead>
+        <tbody id="dpBody"></tbody>
+        <tfoot id="dpFoot"></tfoot>
+      </table></div>
+      <div id="dpEmpty" class="empty-note" style="display:none;" data-i18n="dash.noperiod"></div>
+    </div>
+    <div class="grid2" id="dpGraficos">
+      <div class="card">
+        <h2 data-i18n="dp.top">Proveedores con más facturación</h2>
+        <div class="hint" style="text-align:left;margin:-6px 0 10px;" data-i18n="dash.sumbase">Suma de la base imponible</div>
+        <div id="dpBars" class="bars"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="dp.pie">Reparto por proveedor</h2>
+        <div class="hint" style="text-align:left;margin:-6px 0 10px;" data-i18n="dash.sumbase">Suma de la base imponible</div>
+        <div class="dh-wrap" style="align-items:center;"><div class="dh-pie" id="dpPie"></div><div class="dh-leg" id="dpLeg"></div></div>
+      </div>
     </div>
     <div class="card" id="dhCard">
       <h2 data-i18n="dh.title">Control de horas</h2>
@@ -712,13 +771,13 @@
       <div class="filters">
         <div class="field"><label style="margin-top:0;" data-i18n="flt.cliente">Cliente</label><select id="dhCliente" onchange="renderDashHoras()"></select></div>
         <div class="field"><label style="margin-top:0;" data-i18n="dash.periodo">Periodo</label>
-          <select id="dhPeriodo" onchange="aplicarPeriodoDH()">
+          <select id="dhPeriodo" onchange="aplicarPeriodo('dh')">
             <option value="all" data-i18n="per.all"></option><option value="year" data-i18n="per.year"></option><option value="lastyear" data-i18n="per.lastyear"></option>
             <option value="quarter" data-i18n="per.quarter"></option><option value="month" data-i18n="per.month"></option><option value="custom" data-i18n="per.custom"></option>
           </select></div>
-        <div class="field"><label style="margin-top:0;" data-i18n="flt.desde">Desde</label><input id="dhDesde" type="date" onchange="dhFechaManual()"></div>
-        <div class="field"><label style="margin-top:0;" data-i18n="flt.hasta">Hasta</label><input id="dhHasta" type="date" onchange="dhFechaManual()"></div>
-        <div class="field" style="align-self:flex-end;min-width:0;"><button class="mini-btn ghost" type="button" onclick="limpiarFiltrosDH()" data-i18n="dash.clear">Quitar filtros</button></div>
+        <div class="field"><label style="margin-top:0;" data-i18n="flt.desde">Desde</label><input id="dhDesde" type="date" onchange="fechaManual('dh')"></div>
+        <div class="field"><label style="margin-top:0;" data-i18n="flt.hasta">Hasta</label><input id="dhHasta" type="date" onchange="fechaManual('dh')"></div>
+        <div class="field" style="align-self:flex-end;min-width:0;"><button class="mini-btn ghost" type="button" onclick="limpiarFiltrosPeriodo('dh')" data-i18n="dash.clear">Quitar filtros</button></div>
       </div>
       <div class="dh-kpi"><div class="label" data-i18n="dh.total">Total horas</div><div class="value" id="dhTotal">0,00</div></div>
     </div>
@@ -904,6 +963,31 @@
     </div>
   </div>
 </div>
+<div class="overlay" id="overlayProv" onclick="if(event.target===this)closeProvModal()">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head"><h3 id="provFormTitle"></h3><button class="close-x" type="button" onclick="closeProvModal()" aria-label="Cerrar">✕</button></div>
+    <div class="db-form">
+      <div class="full"><label for="pvFile" data-i18n="pv.file">Archivo de la factura (PDF o foto)</label><input id="pvFile" type="file" accept=".pdf,.jpg,.jpeg,.png">
+        <span class="hint" style="text-align:left;display:block;margin-top:6px;" data-i18n="pv.file.hint"></span>
+        <button class="mini-btn" id="pvIA" type="button" onclick="leerProvIA()" style="margin-top:8px;display:none;"></button>
+        <span id="pvIAmsg" class="hint" style="text-align:left;display:block;margin-top:6px;" role="status"></span>
+        <a id="pvArchivo" target="_blank" rel="noopener" style="color:var(--navy);font-size:13px;" data-i18n="pv.open">📁 Abrir el archivo guardado</a></div>
+      <div><label for="pvNumero" data-i18n="pv.num">Nº factura</label><input id="pvNumero"></div>
+      <div><label for="pvFecha" data-i18n="th.fecha">Fecha</label><input id="pvFecha" type="date"></div>
+      <div class="full"><label for="pvProveedor" data-i18n="pv.prov">Proveedor</label><input id="pvProveedor" list="pvLista" autocomplete="off" onchange="provConocido()"><datalist id="pvLista"></datalist></div>
+      <div><label for="pvNIF" data-i18n="pv.nif">NIF proveedor</label><input id="pvNIF"></div>
+      <div><label for="pvBase" data-i18n="dash.base">Base imponible</label><input id="pvBase" inputmode="decimal" oninput="calcProv(true)"></div>
+      <div><label for="pvPct">% IVA</label><select id="pvPct" onchange="calcProv(true)"></select></div>
+      <div><label for="pvIVA">IVA (€)</label><input id="pvIVA" inputmode="decimal" oninput="calcProv()"></div>
+      <div><label for="pvIRPF">IRPF (€)</label><input id="pvIRPF" inputmode="decimal" oninput="calcProv()"></div>
+      <div><label for="pvTotal" data-i18n="pv.total">Total factura</label><input id="pvTotal" inputmode="decimal"></div>
+    </div>
+    <div class="db-actions">
+      <button class="mini-btn ghost" type="button" onclick="closeProvModal()" data-i18n="btn.cancel2">Cancelar</button>
+      <button class="mini-btn" id="provSaveBtn" type="button" onclick="saveProvForm()"></button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="overlayLead" onclick="if(event.target===this)closeLeadModal()">
   <div class="modal">
     <div class="modal-head"><h3 id="leadFormTitle">Añadir lead</h3><button class="close-x" type="button" onclick="closeLeadModal()" aria-label="Cerrar">✕</button></div>
@@ -1002,7 +1086,7 @@ es: {
   'ld.proc.Recomendación':'Recomendación',
   'loading':'Cargando datos del Sheet…','err.connect':'No se pudo conectar con el Sheet: ',
   'home.title':'Menos papeleo, más tiempo para tu negocio.','home.desc':'Presupuestos y facturas en PDF en un clic, con clientes y servicios siempre a mano. Y el IVA y el IRPF de cada trimestre, ordenados y a la vista.',
-  'home.nuevo':'Nuevo documento','home.historial':'Histórico','home.clientes':'Gestión de clientes',
+  'home.nuevo':'Nuevo documento','home.histfac':'Histórico de facturas','home.histpres':'Histórico de presupuestos','home.clientes':'Gestión de clientes',
   'home.productos':'Gestión de productos y servicios','home.iva':'IVA','home.irpf':'IRPF','nav.home':'Inicio',
   'doc.presupuesto':'Presupuesto','doc.factura':'Factura','doc.fecha':'Fecha de emisión',
   'doc.ref':'Presupuesto de referencia (opcional)',
@@ -1015,16 +1099,16 @@ es: {
   'sel.db':'— Elegir de la base de datos —',
   'conceptos':'Conceptos','add.prod':'Añadir desde productos y servicios','add.line':'Añadir línea','add.blank':'+ Añadir línea en blanco','add.desc.ph':'Descripción del servicio',
   'th.desc':'Descripción','th.qty':'Cant.','th.price':'Precio (€)','th.dto':'Dto. %','th.iva':'IVA %','th.importe':'Importe',
-  'th.num':'Nº','th.tipo':'Tipo','th.fecha':'Fecha','th.cliente':'Cliente','th.total':'Total','th.estado':'Estado','th.acciones':'Acciones',
+  'th.num':'Nº','th.tipo':'Tipo','th.fecha':'Fecha','th.cliente':'Cliente','th.total':'Total','th.estado':'Estado','th.enviado':'Enviado','env.Sí':'SI','env.No':'NO','th.acciones':'Acciones',
   'th.factura':'Factura','th.iva.imp':'Importe IVA','th.irpf.imp':'Importe IRPF',
   'irpf.label':'Retención IRPF del cliente:','irpf.hint':'Sale del % IRPF guardado en la ficha del cliente y queda congelado en el documento al guardarlo.',
   'tot.subtotal':'Subtotal','tot.total':'Total','tot.irpf':'Ret. IRPF',
   'notas':'Notas','notas.hint':'La forma de pago (la que pusiste en «Mi empresa») y el aviso de protección de datos se añaden automáticamente al PDF; no hace falta escribirlos aquí.',
   'nota.pres':'Presupuesto válido durante 30 días desde la fecha de emisión.',
   'btn.save.Presupuesto':'💾 Guardar presupuesto y PDF','btn.save.Factura':'🧾 Emitir factura y guardar PDF','btn.saving':'Guardando…',
-  'save.hint':'Al guardar, el número se asigna automáticamente (P / F / R + MMAAAA-NNN) y todo se escribe como valores fijos en el Google Sheet. El PDF se descarga y se guarda en Drive (carpeta «Gestiona tu negocio - Documentos»). Una factura emitida no se puede editar: se rectifica desde el Histórico.',
-  'home.dashboard':'Dashboard','dash.title':'Indicadores y análisis de facturación','dash.clear':'Quitar filtros','dash.periodo':'Periodo','per.all':'Todo','per.year':'Este año','per.lastyear':'Año anterior','per.quarter':'Este trimestre','per.month':'Este mes','per.custom':'Personalizado','dash.base':'Base imponible','dash.iva':'IVA','dash.irpf':'IRPF','dash.total':'TOTAL','dash.pendcount':'Facturas pendientes de cobro','dash.evol':'Evolución mensual','dash.sumbase':'Suma de la base imponible','dash.noperiod':'No hay facturas con estos filtros.',
-  'hist.title':'Histórico de presupuestos, facturas y facturas rectificativas','hist.empty':'Todavía no hay documentos guardados.','hist.export':'📊 Exportar a Excel','hist.exportempty':'No hay documentos en el listado para exportar.','hist.emitir':'🧾 Emitir factura','hist.emitir.t':'Emite la factura con las líneas del presupuesto y lo marca como Aceptado','hist.emitir.confirm':'Se emitirá una factura con todas las líneas del presupuesto {n} y su número definitivo (después no se podrá editar, solo rectificar).\nEl presupuesto pasará a estado {st} y la factura indicará {n} como presupuesto de referencia.\n\n¿Emitir ahora?','hist.emitir.ok':'Factura {f} emitida desde el presupuesto {n}, que ahora figura como {st}.','hist.emitir.err':'No se pudo emitir la factura: ','hist.facref':'Factura: ','hist.presref':'Pres.: ','xl.base':'Base imponible','xl.enviada':'Enviada','xl.ref':'Referencia','pdf.refpres':'Presupuesto de referencia: ',
+  'save.hint':'Al guardar, el número se asigna automáticamente (P / F / R + MMAAAA-NNN) y todo se escribe como valores fijos en el Google Sheet. El PDF se descarga y se guarda en Drive (carpeta «Documentos_APP_GESTIONA_TU_NEGOCIO», por año y mes). Una factura emitida no se puede editar: se rectifica desde el Histórico de facturas.',
+  'home.dashboard':'Dashboard','dash.title':'Indicadores y análisis de facturación','dash.clear':'Quitar filtros','dash.periodo':'Periodo','per.all':'Todo','per.year':'Este año','per.lastyear':'Año anterior','per.quarter':'Este trimestre','per.month':'Este mes','per.custom':'Personalizado','dash.base':'Base imponible','home.prov':'Facturas de proveedores','pv.new':'+ Nueva factura','pv.add':'Añadir factura de proveedor','pv.edit':'Editar factura de proveedor','pv.save':'Guardar factura','pv.num':'Nº factura','pv.prov':'Proveedor','pv.nif':'NIF proveedor','pv.total':'Total factura','pv.search.ph':'Buscar por número, proveedor o NIF','pv.count':'{n} de {m} facturas','pv.empty':'Todavía no hay facturas de proveedores.','pv.nomatch':'Ninguna factura coincide con la búsqueda.','pv.varios':'Otro / varios','pv.file':'Archivo de la factura (PDF, JPG o PNG)','pv.file.hint':'Opcional, hasta 10 MB. Se guarda en Drive, en Facturas_proveedores, dentro del año y el mes de la factura.','pv.badfile':'El archivo tiene que ser un PDF, JPG o PNG de 10 MB como máximo.','pv.open':'📁 Abrir el archivo guardado','pv.ia':'✨ Rellenar con IA','pv.ia.reading':'Leyendo la factura…','pv.ia.need':'Elige antes el archivo de la factura.','pv.ia.ok':'Datos leídos. Compruébalos con la factura antes de guardar.','pv.ia.check':'Datos leídos. Revisa sobre todo: ','pv.ia.off':'Opcional: la IA puede rellenar estos datos si activas tu clave de Gemini. Tienes los pasos en la documentación.','pv.a.numero':'número','pv.a.fecha':'fecha','pv.a.proveedor':'proveedor','pv.a.nif':'NIF','pv.a.importes':'los importes no cuadran','pv.a.moneda':'no está en euros','pv.need':'Rellena el número, la fecha y el proveedor.','pv.badnum':'Hay un importe que no es un número.','pv.nomatchsum':'Base + IVA − IRPF da {a} y el total es {b}. ¿Guardar igualmente?','pv.errsave':'No se pudo guardar la factura: ','pv.confirmdel':'¿Eliminar este registro? El archivo de la factura se conserva en Drive.','dp.top':'Proveedores con más facturación','dp.pie':'Reparto por proveedor','dp.total':'Total · Facturas: {n}','dash.iva':'IVA repercutido','dash.irpf':'IRPF','dash.total':'TOTAL','dash.pendcount':'Facturas pendientes de cobro','dash.evol':'Evolución mensual','dash.sumbase':'Suma de la base imponible','dash.noperiod':'No hay facturas con estos filtros.',
+  'hist.t.Factura':'Facturas y facturas rectificativas','hist.t.Presupuesto':'Presupuestos','hist.sinfac':'Sin factura emitida','hist.confac':'Con factura emitida','hist.empty':'Todavía no hay documentos guardados.','hist.export':'📊 Exportar a Excel','hist.exportempty':'No hay documentos en el listado para exportar.','hist.emitir':'🧾 Emitir factura','hist.emitir.t':'Emite la factura con las líneas del presupuesto y lo marca como Aceptado','hist.emitir.confirm':'Se emitirá una factura con todas las líneas del presupuesto {n} y su número definitivo (después no se podrá editar, solo rectificar).\nEl presupuesto pasará a estado {st} y la factura indicará {n} como presupuesto de referencia.\n\n¿Emitir ahora?','hist.emitir.ok':'Factura {f} emitida desde el presupuesto {n}, que ahora figura como {st}.','hist.emitir.err':'No se pudo emitir la factura: ','hist.facref':'Factura: ','hist.presref':'Pres.: ','xl.base':'Base imponible','xl.ref':'Referencia','pdf.refpres':'Presupuesto de referencia: ',
   'flt.tipo':'Tipo','flt.todos':'Todos','flt.pres':'Presupuestos','flt.fac':'Facturas','flt.rect':'Rectificativas',
   'flt.cliente':'Cliente','flt.ph':'Buscar por nombre','flt.desde':'Desde','flt.hasta':'Hasta','flt.orden':'Ordenar por','flt.anio':'Año','flt.tri':'Trimestre',
   'ord.fecha_desc':'Fecha (más reciente primero)','ord.fecha_asc':'Fecha (más antigua primero)',
@@ -1061,11 +1145,11 @@ es: {
   'm.noemail':'El cliente no tiene email guardado.','m.confirm1':'Se enviará ','m.confirm.pres':'el presupuesto ','m.confirm.fac':'la factura ','m.confirm2':' en PDF a:\n','m.confirm3':'\n\n¿Enviar?',
   'm.subj.Presupuesto':'Presupuesto','m.subj.Factura':'Factura','m.subj.Rectificativa':'Factura rectificativa',
   'm.body':'Hola,\n\nTe hago llegar adjunto el documento {n} ({tipo}).\n\nSi tienes cualquier duda, puedes responder directamente a este correo.\n\nUn saludo,\n{firma}',
-  'm.sent':'Enviado a ','m.err':'No se pudo enviar: ',
+  'm.sent':'✅ Envío confirmado. Se ha enviado a ','m.err':'No se pudo enviar: ',
   'dash.topcli':'Clientes con más facturación','dash.topprod':'Productos y servicios más vendidos','dash.estado':'Estado de las facturas','dash.nofac':'Aún no hay facturas emitidas.',
   'dash.presp':'Presupuestos por responder','dash.sindesc':'(sin descripción)','dash.ud':' ud.',
   'tipo.Presupuesto':'Presupuesto','tipo.Factura':'Factura','tipo.Rectificativa':'Rectificativa',
-  'flt.estado':'Estado','st.Borrador':'Borrador','st.Emitida':'Emitida','st.Pendiente de cobro':'Pendiente de cobro','st.Cobrada':'Cobrada','st.Anulada':'Anulada','st.Recibido':'Recibido','st.Aceptado':'Aceptado','st.Rechazado':'Rechazado',
+  'flt.estado':'Estado','st.Pendiente de envío':'Pendiente de envío','st.Enviado':'Enviado','st.Pendiente de respuesta':'Pendiente de respuesta','st.Pendiente de cobro':'Pendiente de cobro','st.Cobrada':'Cobrada','st.Anulada':'Anulada','st.Aceptado':'Aceptado','st.Rechazado':'Rechazado',
   'pdf.PRES':'PRESUPUESTO','pdf.FAC':'FACTURA','pdf.RECT':'FACTURA RECTIFICATIVA','pdf.fecha':'Fecha: ','pdf.valid':'Válido hasta: ','pdf.venc':'Vencimiento: ',
   'pdf.desc':'DESCRIPCIÓN','pdf.qty':'CANT.','pdf.price':'PRECIO','pdf.imp':'IMPORTE','pdf.notas':'NOTAS',
   'pdf.rectnota1':'Factura rectificativa de la factura ','pdf.rectnota2':'. Motivo: ',
@@ -1104,7 +1188,7 @@ ca: {
   'ld.proc.Recomendación':'Recomanació',
   'loading':'Carregant dades del Sheet…','err.connect':'No s\'ha pogut connectar amb el Sheet: ',
   'home.title':'Menys paperassa, més temps pel teu negoci.','home.desc':'Pressupostos i factures en PDF en un clic, amb clients i serveis sempre a mà. I l\'IVA i l\'IRPF de cada trimestre, ordenats i a la vista.',
-  'home.nuevo':'Nou document','home.historial':'Històric','home.clientes':'Gestió de clients',
+  'home.nuevo':'Nou document','home.histfac':'Històric de factures','home.histpres':'Històric de pressupostos','home.clientes':'Gestió de clients',
   'home.productos':'Gestió de productes i serveis','home.iva':'IVA','home.irpf':'IRPF','nav.home':'Inici',
   'doc.presupuesto':'Pressupost','doc.factura':'Factura','doc.fecha':'Data d\'emissió',
   'doc.ref':'Pressupost de referència (opcional)',
@@ -1117,16 +1201,16 @@ ca: {
   'sel.db':'— Escollir de la base de dades —',
   'conceptos':'Conceptes','add.prod':'Afegir des de productes i serveis','add.line':'Afegir línia','add.blank':'+ Afegir línia en blanc','add.desc.ph':'Descripció del servei',
   'th.desc':'Descripció','th.qty':'Quant.','th.price':'Preu (€)','th.dto':'Dte. %','th.iva':'IVA %','th.importe':'Import',
-  'th.num':'Núm.','th.tipo':'Tipus','th.fecha':'Data','th.cliente':'Client','th.total':'Total','th.estado':'Estat','th.acciones':'Accions',
+  'th.num':'Núm.','th.tipo':'Tipus','th.fecha':'Data','th.cliente':'Client','th.total':'Total','th.estado':'Estat','th.enviado':'Enviat','env.Sí':'SÍ','env.No':'NO','th.acciones':'Accions',
   'th.factura':'Factura','th.iva.imp':'Import IVA','th.irpf.imp':'Import IRPF',
   'irpf.label':'Retenció IRPF del client:','irpf.hint':'Surt del % IRPF desat a la fitxa del client i queda congelat al document en desar-lo.',
   'tot.subtotal':'Subtotal','tot.total':'Total','tot.irpf':'Ret. IRPF',
   'notas':'Notes','notas.hint':'La forma de pagament (la que vas posar a «La meva empresa») i l\'avís de protecció de dades s\'afegeixen automàticament al PDF; no cal escriure\'ls aquí.',
   'nota.pres':'Pressupost vàlid durant 30 dies des de la data d\'emissió.',
   'btn.save.Presupuesto':'💾 Desar pressupost i PDF','btn.save.Factura':'🧾 Emetre factura i desar PDF','btn.saving':'Desant…',
-  'save.hint':'En desar, el número s\'assigna automàticament (P / F / R + MMAAAA-NNN) i tot s\'escriu com a valors fixos al Google Sheet. El PDF es descarrega i es desa a Drive (carpeta «Gestiona tu negocio - Documentos»). Una factura emesa no es pot editar: es rectifica des de l\'Històric.',
-  'home.dashboard':'Dashboard','dash.title':'Indicadors i anàlisi de facturació','dash.clear':'Treure filtres','dash.periodo':'Període','per.all':'Tot','per.year':'Aquest any','per.lastyear':'Any anterior','per.quarter':'Aquest trimestre','per.month':'Aquest mes','per.custom':'Personalitzat','dash.base':'Base imposable','dash.iva':'IVA','dash.irpf':'IRPF','dash.total':'TOTAL','dash.pendcount':'Factures pendents de cobrament','dash.evol':'Evolució mensual','dash.sumbase':'Suma de la base imposable','dash.noperiod':'No hi ha factures amb aquests filtres.',
-  'hist.title':'Històric de pressupostos, factures i factures rectificatives','hist.empty':'Encara no hi ha documents desats.','hist.export':'📊 Exportar a Excel','hist.exportempty':'No hi ha documents al llistat per exportar.','hist.emitir':'🧾 Emetre factura','hist.emitir.t':'Emet la factura amb les línies del pressupost i el marca com a Acceptat','hist.emitir.confirm':'S\'emetrà una factura amb totes les línies del pressupost {n} i el seu número definitiu (després no es podrà editar, només rectificar).\nEl pressupost passarà a estat {st} i la factura indicarà {n} com a pressupost de referència.\n\nEmetre ara?','hist.emitir.ok':'Factura {f} emesa des del pressupost {n}, que ara figura com a {st}.','hist.emitir.err':'No s\'ha pogut emetre la factura: ','hist.facref':'Factura: ','hist.presref':'Pres.: ','xl.base':'Base imposable','xl.enviada':'Enviada','xl.ref':'Referència','pdf.refpres':'Pressupost de referència: ',
+  'save.hint':'En desar, el número s\'assigna automàticament (P / F / R + MMAAAA-NNN) i tot s\'escriu com a valors fixos al Google Sheet. El PDF es descarrega i es desa a Drive (carpeta «Documentos_APP_GESTIONA_TU_NEGOCIO», per any i mes). Una factura emesa no es pot editar: es rectifica des de l\'Històric de factures.',
+  'home.dashboard':'Dashboard','dash.title':'Indicadors i anàlisi de facturació','dash.clear':'Treure filtres','dash.periodo':'Període','per.all':'Tot','per.year':'Aquest any','per.lastyear':'Any anterior','per.quarter':'Aquest trimestre','per.month':'Aquest mes','per.custom':'Personalitzat','dash.base':'Base imposable','home.prov':'Factures de proveïdors','pv.new':'+ Nova factura','pv.add':'Afegir factura de proveïdor','pv.edit':'Editar factura de proveïdor','pv.save':'Desar factura','pv.num':'Núm. factura','pv.prov':'Proveïdor','pv.nif':'NIF proveïdor','pv.total':'Total factura','pv.search.ph':'Cercar per número, proveïdor o NIF','pv.count':'{n} de {m} factures','pv.empty':'Encara no hi ha factures de proveïdors.','pv.nomatch':'Cap factura coincideix amb la cerca.','pv.varios':'Altre / diversos','pv.file':'Arxiu de la factura (PDF, JPG o PNG)','pv.file.hint':'Opcional, fins a 10 MB. Es desa a Drive, a Facturas_proveedores, dins de l\'any i el mes de la factura.','pv.badfile':'L\'arxiu ha de ser un PDF, JPG o PNG de 10 MB com a màxim.','pv.open':'📁 Obrir l\'arxiu desat','pv.ia':'✨ Omplir amb IA','pv.ia.reading':'Llegint la factura…','pv.ia.need':'Tria abans l\'arxiu de la factura.','pv.ia.ok':'Dades llegides. Comprova-les amb la factura abans de desar.','pv.ia.check':'Dades llegides. Revisa sobretot: ','pv.ia.off':'Opcional: la IA pot omplir aquestes dades si actives la teva clau de Gemini. Tens els passos a la documentació.','pv.a.numero':'número','pv.a.fecha':'data','pv.a.proveedor':'proveïdor','pv.a.nif':'NIF','pv.a.importes':'els imports no quadren','pv.a.moneda':'no és en euros','pv.need':'Omple el número, la data i el proveïdor.','pv.badnum':'Hi ha un import que no és un número.','pv.nomatchsum':'Base + IVA − IRPF dona {a} i el total és {b}. Desar igualment?','pv.errsave':'No s\'ha pogut desar la factura: ','pv.confirmdel':'Eliminar aquest registre? L\'arxiu de la factura es conserva a Drive.','dp.top':'Proveïdors amb més facturació','dp.pie':'Repartiment per proveïdor','dp.total':'Total · Factures: {n}','dash.iva':'IVA repercutit','dash.irpf':'IRPF','dash.total':'TOTAL','dash.pendcount':'Factures pendents de cobrament','dash.evol':'Evolució mensual','dash.sumbase':'Suma de la base imposable','dash.noperiod':'No hi ha factures amb aquests filtres.',
+  'hist.t.Factura':'Factures i factures rectificatives','hist.t.Presupuesto':'Pressupostos','hist.sinfac':'Sense factura emesa','hist.confac':'Amb factura emesa','hist.empty':'Encara no hi ha documents desats.','hist.export':'📊 Exportar a Excel','hist.exportempty':'No hi ha documents al llistat per exportar.','hist.emitir':'🧾 Emetre factura','hist.emitir.t':'Emet la factura amb les línies del pressupost i el marca com a Acceptat','hist.emitir.confirm':'S\'emetrà una factura amb totes les línies del pressupost {n} i el seu número definitiu (després no es podrà editar, només rectificar).\nEl pressupost passarà a estat {st} i la factura indicarà {n} com a pressupost de referència.\n\nEmetre ara?','hist.emitir.ok':'Factura {f} emesa des del pressupost {n}, que ara figura com a {st}.','hist.emitir.err':'No s\'ha pogut emetre la factura: ','hist.facref':'Factura: ','hist.presref':'Pres.: ','xl.base':'Base imposable','xl.ref':'Referència','pdf.refpres':'Pressupost de referència: ',
   'flt.tipo':'Tipus','flt.todos':'Tots','flt.pres':'Pressupostos','flt.fac':'Factures','flt.rect':'Rectificatives',
   'flt.cliente':'Client','flt.ph':'Cercar per nom','flt.desde':'Des de','flt.hasta':'Fins a','flt.orden':'Ordenar per','flt.anio':'Any','flt.tri':'Trimestre',
   'ord.fecha_desc':'Data (més recent primer)','ord.fecha_asc':'Data (més antiga primer)',
@@ -1163,11 +1247,11 @@ ca: {
   'm.noemail':'El client no té email desat.','m.confirm1':'S\'enviarà ','m.confirm.pres':'el pressupost ','m.confirm.fac':'la factura ','m.confirm2':' en PDF a:\n','m.confirm3':'\n\nEnviar?',
   'm.subj.Presupuesto':'Pressupost','m.subj.Factura':'Factura','m.subj.Rectificativa':'Factura rectificativa',
   'm.body':'Hola,\n\nEt faig arribar adjunt el document {n} ({tipo}).\n\nSi tens qualsevol dubte, em pots respondre directament aquest correu.\n\nSalutacions,\n{firma}',
-  'm.sent':'Enviat a ','m.err':'No s\'ha pogut enviar: ',
+  'm.sent':'✅ Enviament confirmat. S\'ha enviat a ','m.err':'No s\'ha pogut enviar: ',
   'dash.topcli':'Clients amb més facturació','dash.topprod':'Productes i serveis més venuts','dash.estado':'Estat de les factures','dash.nofac':'Encara no hi ha factures emeses.',
   'dash.presp':'Pressupostos per respondre','dash.sindesc':'(sense descripció)','dash.ud':' ut.',
   'tipo.Presupuesto':'Pressupost','tipo.Factura':'Factura','tipo.Rectificativa':'Rectificativa',
-  'flt.estado':'Estat','st.Borrador':'Esborrany','st.Emitida':'Emesa','st.Pendiente de cobro':'Pendent de cobrar','st.Cobrada':'Cobrada','st.Anulada':'Anul·lada','st.Recibido':'Rebut','st.Aceptado':'Acceptat','st.Rechazado':'Rebutjat',
+  'flt.estado':'Estat','st.Pendiente de envío':'Pendent d\'enviament','st.Enviado':'Enviat','st.Pendiente de respuesta':'Pendent de resposta','st.Pendiente de cobro':'Pendent de cobrar','st.Cobrada':'Cobrada','st.Anulada':'Anul·lada','st.Aceptado':'Acceptat','st.Rechazado':'Rebutjat',
   'pdf.PRES':'PRESSUPOST','pdf.FAC':'FACTURA','pdf.RECT':'FACTURA RECTIFICATIVA','pdf.fecha':'Data: ','pdf.valid':'Vàlid fins: ','pdf.venc':'Venciment: ',
   'pdf.desc':'DESCRIPCIÓ','pdf.qty':'QUANT.','pdf.price':'PREU','pdf.imp':'IMPORT','pdf.notas':'NOTES',
   'pdf.rectnota1':'Factura rectificativa de la factura ','pdf.rectnota2':'. Motiu: ',
@@ -1192,7 +1276,7 @@ function applyLang(){
   setDocType(docType, true);
   renderClientSelect(); renderProductSelect(); renderItems();
   renderClientsTable(); renderLeadsTable(); renderProductsTable(); renderHorasTable(); renderHoraFormTexts();
-  renderHistorial(); renderDashboard(); renderIVA(); renderIRPF(); renderTotalsAndAmounts();
+  renderHistorial(); renderDashboard(); renderIVA(); renderIRPF(); renderProvTable(); renderTotalsAndAmounts();
   renderClienteFormTexts(); renderProductoFormTexts();
 }
 function setLang(l){
@@ -1220,8 +1304,10 @@ let editingHoraId = null;
 let editingLeadId = null;
 let LEAD_ESTADOS = ['Contacto','Interesado','Cliente','Cancelado'];
 let LEAD_PROC = ['Formulario','Recomendación','Contactos','Prospecto'];
-let ESTADOS_FACTURA = ['Borrador','Emitida','Pendiente de cobro','Cobrada','Anulada'];
-let ESTADOS_PRESUPUESTO = ['Borrador','Recibido','Aceptado','Rechazado'];
+let facturasProv = [];
+let lecturaIA = false;   // true si el usuario ha puesto su clave de Gemini
+let ESTADOS_FACTURA = ['Pendiente de envío','Enviado','Pendiente de cobro','Cobrada','Anulada'];
+let ESTADOS_PRESUPUESTO = ['Pendiente de envío','Enviado','Pendiente de respuesta','Aceptado','Rechazado'];
 function todayISO(offsetDays){
   const d = new Date(); d.setDate(d.getDate() + (offsetDays||0));
   const m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
@@ -1279,8 +1365,11 @@ function applyData(data){
   const mapImp = (arr, kPct, kImp) => (arr||[]).map(x => ({idFactura:x.ID_Factura, fecha:x.Fecha, trimestre:Number(String(x.Trimestre).replace(/\D/g,''))||'', pct:pctNorm(x[kPct]), importe:parseNum(x[kImp])}));
   ivaHistorico = mapImp(data.ivaHistorico, '% IVA', 'Importe IVA');
   irpfHistorico = mapImp(data.irpfHistorico, '% IRPF', 'Importe IRPF');
+  lecturaIA = !!data.lecturaIA;
+  facturasProv = (data.facturasProv||[]).map(f => ({id:f.ID, numero:f.Numero||'', fecha:f.Fecha||'', proveedor:f.Proveedor||'', nif:f.NIF||'', base:Number(f.Base)||0, ivaPct:Number(f.IVAPct)||0,
+    iva:Number(f.IVA)||0, irpf:Number(f.IRPF)||0, total:Number(f.Total)||0, url:/^https:\/\//.test(f.Url||'') ? f.Url : ''}));
   renderClientSelect(); renderProductSelect(); renderClientsTable(); renderLeadsTable(); renderProductsTable(); renderHorasTable(); renderPresupuestoList();
-  renderHistorial(); renderDashboard(); renderIVA(); renderIRPF(); renderTotalsAndAmounts();
+  renderHistorial(); renderDashboard(); renderIVA(); renderIRPF(); renderProvTable(); renderTotalsAndAmounts();
 }
 async function refreshAfterWrite(){
   const data = await runServer('getAllData');
@@ -1529,12 +1618,14 @@ async function guardarEmpresa(){
   }finally{ btn.disabled = false; btn.textContent = t('emp.save'); }
 }
 /* ================= navegación entre páginas ================= */
-const PAGES = ['home','empresa','nuevo','historial','clientes','leads','productos','horas','iva','irpf','dashboard'];
+const PAGES = ['home','empresa','nuevo','histfac','histpres','clientes','leads','productos','horas','proveedores','iva','irpf','dashboard'];
 function showPage(name){
   if(PAGES.indexOf(name) < 0) name = 'home';
-  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+  const esHist = name === 'histfac' || name === 'histpres';
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + (esHist ? 'historial' : name)));
   if(name === 'empresa') rellenarFormEmpresa();
-  if(name === 'historial') renderHistorial();
+  if(esHist) abrirHistorial(name === 'histpres' ? 'Presupuesto' : 'Factura');
+  if(name === 'proveedores') renderProvTable();
   if(name === 'dashboard') renderDashboard();
   if(name === 'iva') renderIVA();
   if(name === 'irpf') renderIRPF();
@@ -2079,7 +2170,7 @@ function getHorasFiltradas(){
     if(tf && tipoDeHora(h) !== tf) return false;
     if(!q) return true;
     return normTxt(nombreClienteHora(h)).includes(q) || normTxt(nombreProductoHora(h)).includes(q) || normTxt(h.notas).includes(q) ||
-      normTxt(h.fecha).includes(q) || normTxt(h.idCliente).includes(q) || normTxt(h.idProducto).includes(q) || normTxt(tipoProdLabel(tipoDeHora(h))).includes(q);
+      normTxt(h.fecha).includes(q) || normTxt(formatDateEs(h.fecha)).includes(q) || normTxt(h.idCliente).includes(q) || normTxt(h.idProducto).includes(q) || normTxt(tipoProdLabel(tipoDeHora(h))).includes(q);
   }).sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)) || String(b.id).localeCompare(String(a.id)));
 }
 function renderHorasTable(){
@@ -2096,7 +2187,7 @@ function renderHorasTable(){
     const tr = document.createElement('tr');
     if(BORRANDO.has('hor:' + h.id)) tr.className = 'deleting';
     tr.innerHTML = `
-      <td>${escapeHtml(h.fecha)}</td><td style="color:var(--navy-soft);">${escapeHtml(h.idCliente)}</td><td>${escapeHtml(nombreClienteHora(h))}</td>
+      <td>${formatDateEs(h.fecha)}</td><td style="color:var(--navy-soft);">${escapeHtml(h.idCliente)}</td><td>${escapeHtml(nombreClienteHora(h))}</td>
       <td class="num">${fmtHoras(h.horas)}</td><td style="color:var(--navy-soft);">${escapeHtml(h.idProducto)}</td><td>${escapeHtml(nombreProductoHora(h))}</td>
       <td>${tp ? escapeHtml(tipoProdLabel(tp)) : ''}</td><td>${escapeHtml(h.notas)}</td>
       <td>
@@ -2166,8 +2257,119 @@ function exportarHorasExcel(){
   const list = getHorasFiltradas();
   if(!list.length){ alert(t('hor.exportempty')); return; }
   const filtrando = !!(document.getElementById('horaSearch').value.trim() || document.getElementById('horaFiltroCliente').value || document.getElementById('horaFiltroTipo').value);
-  const rows = list.map(h => { const tp = tipoDeHora(h); return [h.fecha, h.idCliente, nombreClienteHora(h), h.horas, h.idProducto, nombreProductoHora(h), tp ? tipoProdLabel(tp) : '', h.notas]; });
+  const rows = list.map(h => { const tp = tipoDeHora(h); return [formatDateEs(h.fecha), h.idCliente, nombreClienteHora(h), h.horas, h.idProducto, nombreProductoHora(h), tp ? tipoProdLabel(tp) : '', h.notas]; });
   descargarAoa([horasCabecera()].concat(rows), 'Horas' + (filtrando ? '_filtro' : '') + '_' + todayISO(0), t('home.horas').slice(0,31).replace(/[\\\/?*\[\]:]/g,''), HORAS_ANCHOS);
+}
+
+/* ================= FACTURAS DE PROVEEDORES ================= */
+let editingProvId = null;
+function getProvFiltradas(){
+  const q = normTxt(document.getElementById('provSearch').value).trim();
+  return facturasProv.filter(f => !q || normTxt(f.numero).includes(q) || normTxt(f.proveedor).includes(q) || normTxt(f.nif).includes(q.replace(/[\s.-]/g,'') || q))
+    .sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)) || String(b.id).localeCompare(String(a.id)));
+}
+function renderProvTable(){
+  const list = getProvFiltradas(), empty = document.getElementById('provEmpty');
+  empty.style.display = list.length ? 'none' : 'block';
+  empty.textContent = facturasProv.length ? t('pv.nomatch') : t('pv.empty');
+  document.getElementById('provCount').textContent = t('pv.count').replace('{n}', list.length).replace('{m}', facturasProv.length);
+  document.getElementById('provBody').innerHTML = list.map(f => `<tr class="${BORRANDO.has('prov:' + f.id) ? 'deleting' : ''}">
+      <td>${formatDateEs(f.fecha)}</td><td>${escapeHtml(f.numero)}</td><td>${escapeHtml(f.proveedor)}</td><td>${escapeHtml(f.nif)}</td>
+      <td class="num">${eur(f.base)}</td><td class="num">${fmtHoras(f.ivaPct)}%</td><td class="num">${eur(f.iva)}</td><td class="num">${eur(f.irpf)}</td><td class="num"><b>${eur(f.total)}</b></td>
+      <td>${f.url ? `<a class="edit-btn" style="text-decoration:none;" href="${escapeHtml(f.url)}" target="_blank" rel="noopener" title="${escapeHtml(t('pv.open'))}">📁</a>` : ''}
+        <button class="edit-btn" onclick="editProv('${escapeHtml(f.id)}')" title="${escapeHtml(t('pv.edit'))}">✎</button>
+        <button class="rm-btn" onclick="deleteProv('${escapeHtml(f.id)}', this)" title="✕">✕</button></td></tr>`).join('');
+}
+function closeProvModal(){ document.getElementById('overlayProv').classList.remove('open'); editingProvId = null; }
+function provBoton(){
+  btnReset('provSaveBtn');
+  document.getElementById('provFormTitle').textContent = t(editingProvId ? 'pv.edit' : 'pv.add');
+  document.getElementById('provSaveBtn').textContent = t(editingProvId ? 'cli.saveedit' : 'pv.save');
+}
+function abrirProv(f){
+  editingProvId = f.id || null;
+  const dec = n => n === undefined ? '' : String(n).replace('.', ',');
+  const pcts = [21,10,4,0];
+  document.getElementById('pvPct').innerHTML = pcts.map(p => `<option value="${p}">${p}%</option>`).join('') + `<option value="">${escapeHtml(t('pv.varios'))}</option>`;
+  const datos = {pvNumero:f.numero||'', pvFecha:f.fecha||todayISO(0), pvProveedor:f.proveedor||'', pvNIF:f.nif||'', pvBase:dec(f.base), pvIVA:dec(f.iva), pvIRPF:dec(f.irpf), pvTotal:dec(f.total),
+    pvPct: !f.id ? '21' : pcts.includes(f.ivaPct) ? String(f.ivaPct) : ''};
+  Object.keys(datos).forEach(k => { document.getElementById(k).value = datos[k]; });
+  document.getElementById('pvFile').value = '';
+  document.getElementById('pvLista').innerHTML = [...new Set(facturasProv.map(x => x.proveedor))].sort().map(n => `<option value="${escapeHtml(n)}">`).join('');
+  const a = document.getElementById('pvArchivo'); a.style.display = f.url ? '' : 'none'; if(f.url) a.href = f.url;
+  const ia = document.getElementById('pvIA'); ia.style.display = lecturaIA ? '' : 'none'; ia.disabled = false; ia.textContent = t('pv.ia');
+  document.getElementById('pvIAmsg').textContent = lecturaIA ? '' : t('pv.ia.off');
+  provBoton();
+  document.getElementById('overlayProv').classList.add('open');
+}
+function nuevaProv(){ abrirProv({}); }
+function editProv(id){ const f = facturasProv.find(x => x.id === id); if(f) abrirProv(f); }
+/* Al elegir un proveedor ya usado, propone su NIF */
+function provConocido(){
+  const n = normTxt(document.getElementById('pvProveedor').value).trim(), nif = document.getElementById('pvNIF');
+  const f = facturasProv.find(x => x.nif && normTxt(x.proveedor).trim() === n);
+  if(f && !nif.value.trim()) nif.value = f.nif;
+}
+function provImporte(id){ const s = document.getElementById(id).value.trim(); return s === '' ? 0 : /^-?[\d.,\s€]+$/.test(s) ? parseNum(s) : NaN; }
+/* Calcula el IVA (si hay un % elegido) y el total; los dos se pueden corregir a mano */
+function calcProv(conIva){
+  const pct = document.getElementById('pvPct'), dec = n => isNaN(n) ? '' : String(round2(n)).replace('.', ',');
+  if(!conIva && document.activeElement && document.activeElement.id === 'pvIVA') pct.value = '';
+  if(conIva && pct.value !== '') document.getElementById('pvIVA').value = dec(provImporte('pvBase') * Number(pct.value) / 100);
+  document.getElementById('pvTotal').value = dec(provImporte('pvBase') + provImporte('pvIVA') - provImporte('pvIRPF'));
+}
+function leerArchivoBase64(file){
+  return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => ko(r.error); r.readAsDataURL(file); });
+}
+function archivoProv(){
+  const file = document.getElementById('pvFile').files[0];
+  if(file && (!['application/pdf','image/jpeg','image/png'].includes(file.type) || file.size > 10*1024*1024)){ alert(t('pv.badfile')); return null; }
+  return file;
+}
+/* La IA solo rellena el formulario: el usuario lo revisa y lo guarda */
+async function leerProvIA(){
+  const file = archivoProv(); if(file === null) return;
+  if(!file){ alert(t('pv.ia.need')); return; }
+  const ia = document.getElementById('pvIA'), msg = document.getElementById('pvIAmsg'), guardar = document.getElementById('provSaveBtn'), id = editingProvId;
+  ia.disabled = guardar.disabled = true; ia.textContent = t('pv.ia.reading'); msg.textContent = '';
+  const abierta = () => document.getElementById('overlayProv').classList.contains('open') && editingProvId === id && document.getElementById('pvFile').files[0] === file;
+  try{
+    const f = await runServer('leerFacturaIA', {tipo:file.type, base64:await leerArchivoBase64(file)});
+    if(abierta()){
+      const dec = n => n === null ? '' : String(n).replace('.', ',');
+      const datos = {pvNumero:f.Numero, pvFecha:f.Fecha, pvProveedor:f.Proveedor, pvNIF:f.NIF, pvBase:dec(f.Base), pvIVA:dec(f.IVA), pvIRPF:dec(f.IRPF), pvTotal:dec(f.Total),
+        pvPct: String([21,10,4,0].find(p => f.Base && Math.abs(round2(f.Base*p/100) - f.IVA) <= 0.01) ?? '')};
+      Object.keys(datos).forEach(k => { document.getElementById(k).value = datos[k]; });
+      msg.textContent = f.Avisos.length ? '⚠ ' + t('pv.ia.check') + f.Avisos.map(x => t('pv.a.' + x)).join(', ') + '.' : '✓ ' + t('pv.ia.ok');
+    }
+  }catch(e){ if(abierta()) msg.textContent = '⚠ ' + (e.message||e); }
+  ia.disabled = guardar.disabled = false; ia.textContent = t('pv.ia');
+}
+async function saveProvForm(){
+  const v = id => document.getElementById(id).value.trim();
+  if(!v('pvNumero') || !v('pvFecha') || !v('pvProveedor')){ alert(t('pv.need')); return; }
+  const p = {ID:editingProvId || undefined, Numero:v('pvNumero'), Fecha:v('pvFecha'), Proveedor:v('pvProveedor'), NIF:v('pvNIF'), Base:provImporte('pvBase'), IVA:provImporte('pvIVA'), IRPF:provImporte('pvIRPF'), Total:provImporte('pvTotal')};
+  if([p.Base, p.IVA, p.IRPF, p.Total].some(isNaN)){ alert(t('pv.badnum')); return; }
+  const file = archivoProv(); if(file === null) return;
+  const suma = round2(p.Base + p.IVA - p.IRPF);
+  if(Math.abs(suma - p.Total) > 0.02 && !confirm(t('pv.nomatchsum').replace('{a}', eur(suma)).replace('{b}', eur(p.Total)))) return;
+  const btn = btnGuardando('provSaveBtn'); if(!btn) return;
+  try{
+    if(file) p.Archivo = {nombre:file.name, tipo:file.type, base64:await leerArchivoBase64(file)};
+    await runServer('saveFacturaProv', p);
+    btnGuardado(btn, closeProvModal);
+    try{ await refreshAfterWrite(); }catch(e2){}
+  }catch(e){ provBoton(); alert('⚠ ' + t('pv.errsave') + (e.message||e)); }
+}
+async function deleteProv(id, btn){
+  if(!confirm(t('pv.confirmdel'))) return;
+  await borrarFila(btn, 'prov', 'deleteFacturaProv', id, () => { facturasProv = facturasProv.filter(f => f.id !== id); renderProvTable(); });
+}
+function exportarProvExcel(){
+  const list = getProvFiltradas(); if(!list.length){ alert(t('imp.exportempty')); return; }
+  const head = [t('th.fecha'), t('pv.num'), t('pv.prov'), t('pv.nif'), t('dash.base'), '% IVA', 'IVA', 'IRPF', t('pv.total')];
+  descargarAoa([head].concat(list.map(f => [formatDateEs(f.fecha), f.numero, f.proveedor, f.nif, f.base, f.ivaPct, f.iva, f.irpf, f.total])),
+    'Facturas_proveedores' + (document.getElementById('provSearch').value.trim() ? '_filtro' : '') + '_' + todayISO(0), t('home.prov').slice(0,31), [12,18,32,14,14,8,12,12,14]);
 }
 
 /* ================= LEADS ================= */
@@ -2479,14 +2681,21 @@ function showStatus(msg, isErr){
 /* ================= historial ================= */
 function esFactura(d){ return d.tipo === 'Factura' || d.tipo === 'Rectificativa'; }
 function rectificadaPor(numero){ return documentos.find(x => x.tipo === 'Rectificativa' && String(x.facturaRectificada) === String(numero)); }
+/* Qué histórico se está viendo: "Factura" (con sus rectificativas) o "Presupuesto" */
+let HIST_TIPO = 'Factura';
+function abrirHistorial(tipo){
+  if(tipo !== HIST_TIPO){ HIST_TIPO = tipo; limpiarFiltrosHist(); }
+  else renderHistorial();
+}
+function estadosHist(){ return HIST_TIPO === 'Factura' ? ESTADOS_FACTURA : ESTADOS_PRESUPUESTO; }
 function getHistorialList(){
   const tipoF = document.getElementById('filtroTipo').value;
   const clienteF = document.getElementById('filtroCliente').value.toLowerCase();
   const desdeF = document.getElementById('filtroFechaDesde').value;
   const hastaF = document.getElementById('filtroFechaHasta').value;
   const orden = document.getElementById('filtroOrden').value;
-  let list = documentos.slice();
-  if(tipoF) list = list.filter(d => d.tipo === tipoF);
+  let list = documentos.filter(d => esFactura(d) === (HIST_TIPO === 'Factura'));
+  if(tipoF) list = list.filter(d => HIST_TIPO === 'Factura' ? d.tipo === tipoF : !!d.facturaRef === (tipoF === 'con'));
   const estadoF = (document.getElementById('filtroEstado')||{value:''}).value;
   if(estadoF) list = list.filter(d => d.estado === estadoF);
   if(clienteF) list = list.filter(d => (d.clienteNombre||'').toLowerCase().includes(clienteF));
@@ -2503,24 +2712,30 @@ function getHistorialList(){
   list.sort(cmp);
   return list;
 }
-const ESTADO_CLASE = {'Borrador':'st-borrador','Emitida':'st-emitida','Pendiente de cobro':'st-pendiente','Cobrada':'st-cobrada','Anulada':'st-anulada','Recibido':'st-emitida','Aceptado':'st-cobrada','Rechazado':'st-pendiente'};
+const ESTADO_CLASE = {'Pendiente de envío':'st-borrador','Enviado':'st-enviado','Pendiente de respuesta':'st-respuesta','Pendiente de cobro':'st-pendiente','Cobrada':'st-cobrada','Anulada':'st-anulada','Aceptado':'st-cobrada','Rechazado':'st-pendiente'};
 function estadoClase(e){ return ESTADO_CLASE[e] || ''; }
-function refreshFiltroEstado(){
-  const sel = document.getElementById('filtroEstado'); const prev = sel.value;
-  const todos = []; ESTADOS_FACTURA.concat(ESTADOS_PRESUPUESTO).forEach(e => { if(todos.indexOf(e) < 0) todos.push(e); });
-  sel.innerHTML = '<option value="">' + escapeHtml(t('flt.todos')) + '</option>' + todos.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(stLabel(e))}</option>`).join('');
-  sel.value = todos.indexOf(prev) > -1 ? prev : '';
+/* Rellena un filtro con pares [valor, texto] y conserva la opción elegida si sigue existiendo */
+function rellenarFiltroHist(id, opciones){
+  const sel = document.getElementById(id), prev = sel.value;
+  sel.innerHTML = [['', t('flt.todos')]].concat(opciones).map(o => `<option value="${escapeHtml(o[0])}">${escapeHtml(o[1])}</option>`).join('');
+  sel.value = opciones.some(o => o[0] === prev) ? prev : '';
+  return sel;
+}
+function prepararHistorial(){
+  const fac = HIST_TIPO === 'Factura';
+  document.getElementById('histTitulo').textContent = t(fac ? 'home.histfac' : 'home.histpres');
+  document.getElementById('histSubtitulo').textContent = t('hist.t.' + HIST_TIPO);
+  rellenarFiltroHist('filtroTipo', fac ? [['Factura', t('flt.fac')], ['Rectificativa', t('flt.rect')]] : [['sin', t('hist.sinfac')], ['con', t('hist.confac')]]);
+  const sel = rellenarFiltroHist('filtroEstado', estadosHist().map(e => [e, stLabel(e)]));
   sel.className = estadoClase(sel.value);
 }
 function renderHistorial(){
-  refreshFiltroEstado();
-  const tipoF = document.getElementById('filtroTipo').value;
+  prepararHistorial();
   const list = getHistorialList();
   const body = document.getElementById('historialBody'); body.innerHTML = '';
   document.getElementById('historialEmpty').style.display = list.length ? 'none' : 'block';
   list.forEach(d => {
-    const estados = esFactura(d) ? ESTADOS_FACTURA : ESTADOS_PRESUPUESTO;
-    const opts = estados.map(e => `<option value="${e}" ${e===d.estado?'selected':''}>${escapeHtml(stLabel(e))}</option>`).join('');
+    const opts = estadosHist().map(e => `<option value="${e}" ${e===d.estado?'selected':''}>${escapeHtml(stLabel(e))}</option>`).join('');
     const rect = d.tipo === 'Factura' ? rectificadaPor(d.numero) : null;
     let acciones = `<button class="mini-btn ghost" onclick="reimprimir('${d.numero}')" title="${t('h.pdf')}">PDF</button> `;
     acciones += `<button class="mini-btn ghost" onclick="enviarEmail('${d.numero}')" title="${t('h.mail')}">✉</button> `;
@@ -2529,7 +2744,7 @@ function renderHistorial(){
       acciones += rect ? `<span style="font-size:11px;color:#8a8a8a;">${t('h.rectof')}${escapeHtml(rect.numero)}</span>`
                        : `<button class="mini-btn ghost" onclick="rectificar('${d.numero}')" title="${t('h.rect.t')}">${t('h.rect')}</button>`;
     }
-    if(tipoF === 'Presupuesto' && d.tipo === 'Presupuesto'){
+    if(d.tipo === 'Presupuesto'){
       acciones += d.facturaRef ? `<span style="font-size:11px;color:#8a8a8a;">${t('hist.facref')}${escapeHtml(d.facturaRef)}</span>`
                                : `<button class="mini-btn" onclick="emitirDesdePresupuesto('${d.numero}')" title="${t('hist.emitir.t')}">${t('hist.emitir')}</button>`;
     }
@@ -2542,17 +2757,22 @@ function renderHistorial(){
       <td data-label="${t('th.fecha')}">${formatDateEs(d.fecha)}</td>
       <td data-label="${t('th.cliente')}">${escapeHtml(d.clienteNombre)}</td>
       <td data-label="${t('th.total')}" class="amount-cell">${eur(d.total)}</td>
-      <td data-label="${t('th.estado')}"><select class="${estadoClase(d.estado)}" onchange="this.className=estadoClase(this.value);cambiarEstado('${d.numero}', '${d.tipo}', this.value)">${opts}</select></td>
+      <td data-label="${t('th.estado')}"><select class="${estadoClase(d.estado)}" onchange="cambiarEnHistorial(this, 'actualizarEstado', '${d.numero}')">${opts}</select></td>
+      <td data-label="${t('th.enviado')}"><select class="${d.enviada === 'Sí' ? 'st-cobrada' : 'st-anulada'}" onchange="cambiarEnHistorial(this, 'actualizarEnviada', '${d.numero}')">${['No','Sí'].map(v => `<option value="${v}" ${v===d.enviada?'selected':''}>${t('env.' + v)}</option>`).join('')}</select></td>
       <td data-label="${t('th.acciones')}" class="h-acc">${acciones}</td>`;
     body.appendChild(tr);
   });
 }
-async function cambiarEstado(numero, tipo, estado){
+/* Guarda el Estado o el Enviado elegido en una fila. El servidor devuelve los dos, porque uno puede cambiar el otro */
+async function cambiarEnHistorial(sel, accion, numero){
+  const d = documentos.find(x => String(x.numero) === String(numero)); if(!d) return;
+  sel.closest('tr').querySelectorAll('select').forEach(x => { x.disabled = true; });
   try{
-    await runServer('actualizarEstado', numero, tipo, estado);
-    const d = documentos.find(x => String(x.numero)===String(numero)); if(d) d.estado = estado;
+    const r = await runServer(accion, d.numero, d.tipo, sel.value);
+    d.estado = r.estado; d.enviada = r.enviada;
     renderDashboard();
-  }catch(e){ alert(t('h.errstate') + (e.message||e)); await refreshAfterWrite(); }
+  }catch(e){ alert(t('h.errstate') + (e.message||e)); }
+  renderHistorial();
 }
 async function rectificar(numero){
   const d = documentos.find(x => String(x.numero)===String(numero)); if(!d) return;
@@ -2579,7 +2799,7 @@ function nombreArchivoPDF(d){
   const pref = d.tipo==='Presupuesto' ? 'Presupuesto_' : (d.tipo==='Rectificativa' ? 'Rectificativa_' : 'Factura_');
   return pref + String(d.numero).replace(/\s+/g,'_') + '.pdf';
 }
-/* Descarga el PDF y lo guarda en Drive (carpeta «Gestiona tu negocio - Documentos», por año) */
+/* Descarga el PDF y lo guarda en Drive (carpeta Documentos_APP_GESTIONA_TU_NEGOCIO, por año y mes) */
 async function pdfDescargarYGuardar(d, sinDescarga){
   const pdf = generarPDF(d);
   if(!sinDescarga) pdf.save(nombreArchivoPDF(d));
@@ -2695,15 +2915,14 @@ async function emitirDesdePresupuesto(numero){
 function exportarHistorialExcel(){
   const list = getHistorialList();
   if(!list.length){ alert(t('hist.exportempty')); return; }
-  const head = [t('th.num'), t('th.tipo'), t('th.fecha'), t('th.cliente'), t('f.nif'), t('xl.base'), 'IVA', '% IRPF', 'IRPF', t('th.total'), t('th.estado'), t('xl.enviada'), t('xl.ref')];
+  const head = [t('th.num'), t('th.tipo'), t('th.fecha'), t('th.cliente'), t('f.nif'), t('xl.base'), 'IVA', '% IRPF', 'IRPF', t('th.total'), t('th.estado'), t('th.enviado'), t('xl.ref')];
   const rows = list.map(d => {
     const p = String(d.fecha||'').split('-');
     const fecha = p.length === 3 ? new Date(Number(p[0]), Number(p[1])-1, Number(p[2])) : '';
     const ref = d.tipo === 'Factura' ? d.presupuestoRef : (d.tipo === 'Rectificativa' ? d.facturaRectificada : d.facturaRef);
-    return [d.numero, tipoLabel(d.tipo), fecha, d.clienteNombre||'', d.clienteNIF||'', d.subtotal, d.iva, d.irpfPct, d.irpfImporte, d.total, stLabel(d.estado), d.enviada||'', ref||''];
+    return [d.numero, tipoLabel(d.tipo), fecha, d.clienteNombre||'', d.clienteNIF||'', d.subtotal, d.iva, d.irpfPct, d.irpfImporte, d.total, stLabel(d.estado), t('env.' + d.enviada), ref||''];
   });
-  const tipoF = document.getElementById('filtroTipo').value;
-  const fname = 'Historico' + (tipoF ? '_' + tipoF : '') + '_' + todayISO(0);
+  const fname = 'Historico_' + (HIST_TIPO === 'Factura' ? 'Facturas' : 'Presupuestos') + '_' + todayISO(0);
   if(window.XLSX){
     const ws = XLSX.utils.aoa_to_sheet([head].concat(rows), {cellDates:true});
     for(let r = 2; r <= rows.length + 1; r++){
@@ -2712,7 +2931,7 @@ function exportarHistorialExcel(){
     }
     ws['!cols'] = [14,14,12,30,14,14,12,9,12,12,18,9,16].map(w => ({wch:w}));
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, t('home.historial'));
+    XLSX.utils.book_append_sheet(wb, ws, t(HIST_TIPO === 'Factura' ? 'home.histfac' : 'home.histpres'));
     XLSX.writeFile(wb, fname + '.xlsx');
   }else{
     const esc = v => '"' + String(v instanceof Date ? formatDateEs(v.toISOString().slice(0,10)) : (v===undefined||v===null?'':v)).replace(/"/g,'""') + '"';
@@ -2723,32 +2942,33 @@ function exportarHistorialExcel(){
   }
 }
 /* ================= dashboard ================= */
-function dashPad(n){ return String(n).padStart(2,'0'); }
-function dashIso(dt){ return dt.getFullYear() + '-' + dashPad(dt.getMonth()+1) + '-' + dashPad(dt.getDate()); }
-function aplicarPeriodoDash(){
-  const v = document.getElementById('dashPeriodo').value, now = new Date(), y = now.getFullYear(), m = now.getMonth();
+function dashIso(dt){ return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0'); }
+const PERIODO_RENDER = { dash: () => renderDashboard(), dh: () => renderDashHoras(), dp: () => renderDashProv() };
+/** Aplica el periodo elegido. pre = "dash" (facturación), "dh" (horas) o "dp" (proveedores), el prefijo de sus campos. */
+function aplicarPeriodo(pre){
+  const v = document.getElementById(pre + 'Periodo').value, now = new Date(), y = now.getFullYear(), m = now.getMonth();
   let a = null, b = null;
   if(v === 'year'){ a = new Date(y,0,1); b = new Date(y,11,31); }
   else if(v === 'lastyear'){ a = new Date(y-1,0,1); b = new Date(y-1,11,31); }
   else if(v === 'quarter'){ const q = Math.floor(m/3); a = new Date(y,q*3,1); b = new Date(y,q*3+3,0); }
   else if(v === 'month'){ a = new Date(y,m,1); b = new Date(y,m+1,0); }
   if(v !== 'custom'){
-    document.getElementById('dashDesde').value = a ? dashIso(a) : '';
-    document.getElementById('dashHasta').value = b ? dashIso(b) : '';
+    document.getElementById(pre + 'Desde').value = a ? dashIso(a) : '';
+    document.getElementById(pre + 'Hasta').value = b ? dashIso(b) : '';
   }
-  renderDashboard();
+  PERIODO_RENDER[pre]();
 }
-function dashFechaManual(){ document.getElementById('dashPeriodo').value = 'custom'; renderDashboard(); }
+/** Al escribir una fecha a mano, el periodo pasa a "Personalizado". */
+function fechaManual(pre){ document.getElementById(pre + 'Periodo').value = 'custom'; PERIODO_RENDER[pre](); }
 function limpiarFiltrosHist(){
   ['filtroTipo','filtroEstado','filtroCliente','filtroFechaDesde','filtroFechaHasta'].forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('filtroOrden').value = 'fecha_desc';
   renderHistorial();
 }
-function limpiarFiltrosDash(){
-  document.getElementById('dashCliente').value = '';
-  document.getElementById('dashPeriodo').value = 'all';
-  document.getElementById('dashDesde').value = ''; document.getElementById('dashHasta').value = '';
-  renderDashboard();
+function limpiarFiltrosPeriodo(pre){
+  ['Cliente','Desde','Hasta'].forEach(x => { document.getElementById(pre + x).value = ''; });
+  document.getElementById(pre + 'Periodo').value = 'all';
+  PERIODO_RENDER[pre]();
 }
 function renderDashboard(){
   const selC = document.getElementById('dashCliente');
@@ -2758,9 +2978,9 @@ function renderDashboard(){
   const cli = selC.value, desde = document.getElementById('dashDesde').value, hasta = document.getElementById('dashHasta').value;
   const filtro = d => (!cli || String(d.clienteId) === String(cli)) && (!desde || (d.fecha && d.fecha >= desde)) && (!hasta || (d.fecha && d.fecha <= hasta));
   const activos = documentos.filter(d => d.estado !== 'Anulada' && filtro(d));
-  const facturas = activos.filter(d => esFactura(d) && d.estado !== 'Borrador');
+  const facturas = activos.filter(esFactura);
   const sum = k => round2(facturas.reduce((s,d) => s + (Number(d[k])||0), 0));
-  const pendientes = facturas.filter(d => d.estado === 'Pendiente de cobro' || d.estado === 'Emitida');
+  const pendientes = facturas.filter(d => d.estado !== 'Cobrada');
   const presupuestosPend = activos.filter(d => d.tipo === 'Presupuesto' && !['Aceptado','Rechazado'].includes(d.estado));
   document.getElementById('statGrid').innerHTML = `
     <div class="stat-card k-base"><div class="label">${t('dash.base')}</div><div class="value">${eur(sum('subtotal'))}</div></div>
@@ -2794,12 +3014,12 @@ function renderDashboard(){
     porProducto[key].importe += (it.importe||0);
   }));
   const topProductos = Object.entries(porProducto).filter(([k,v]) => v.importe > 0).sort((a,b)=>b[1].importe-a[1].importe).slice(0,6);
-  renderBars('chartProductos', 'chartProductosEmpty', topProductos.map(([label,v]) => ({label, value:v.importe, display: eur(v.importe) + ' · ' + v.qty + t('dash.ud')})), true);
+  renderBars('chartProductos', 'chartProductosEmpty', topProductos.map(([label,v]) => ({label, value:v.importe, display: eur(v.importe) + ' · ' + fmtHoras(v.qty) + t('dash.ud')})), true);
   const porEstado = {};
-  ESTADOS_FACTURA.filter(e => e !== 'Borrador' && e !== 'Anulada').forEach(e => porEstado[e] = 0);
+  ESTADOS_FACTURA.filter(e => e !== 'Anulada').forEach(e => porEstado[e] = 0);
   facturas.forEach(d => { porEstado[d.estado] = (porEstado[d.estado]||0) + d.total; });
   renderBars('chartEstados', null, Object.entries(porEstado).map(([label,val]) => ({label: stLabel(label), value:Math.max(val,0), display:eur(val)})), true);
-  renderDashHoras();
+  renderDashProv(); renderDashHoras();
 }
 function renderBars(containerId, emptyId, dataArr, orange){
   const el = document.getElementById(containerId);
@@ -2813,28 +3033,60 @@ function renderBars(containerId, emptyId, dataArr, orange){
     </div>`).join('');
 }
 
-/* ================= DASHBOARD: CONTROL DE HORAS ================= */
+/* ---- gráficos circulares: grupos = [[nombre, valor], ...] y fmt = función que escribe el valor ---- */
 const DH_COLORES = ['#68bbda','#f0c24f','#d9577a','#2c3e50','#7bb68a','#f4a261','#9b8ac4','#b9a27a'];
-function aplicarPeriodoDH(){
-  const v = document.getElementById('dhPeriodo').value, now = new Date(), y = now.getFullYear(), m = now.getMonth();
-  let a = null, b = null;
-  if(v === 'year'){ a = new Date(y,0,1); b = new Date(y,11,31); }
-  else if(v === 'lastyear'){ a = new Date(y-1,0,1); b = new Date(y-1,11,31); }
-  else if(v === 'quarter'){ const q = Math.floor(m/3); a = new Date(y,q*3,1); b = new Date(y,q*3+3,0); }
-  else if(v === 'month'){ a = new Date(y,m,1); b = new Date(y,m+1,0); }
-  if(v !== 'custom'){
-    document.getElementById('dhDesde').value = a ? dashIso(a) : '';
-    document.getElementById('dhHasta').value = b ? dashIso(b) : '';
-  }
-  renderDashHoras();
+/** Ordena los grupos de mayor a menor y junta en "Otros" los que pasan de 8. */
+function agruparTop(grupos){
+  const g = grupos.slice().sort((a,b) => b[1] - a[1]);
+  return g.length > 8 ? g.slice(0,7).concat([[t('dh.others'), g.slice(7).reduce((s,x) => s + x[1], 0)]]) : g;
 }
-function dhFechaManual(){ document.getElementById('dhPeriodo').value = 'custom'; renderDashHoras(); }
-function limpiarFiltrosDH(){
-  document.getElementById('dhCliente').value = '';
-  document.getElementById('dhPeriodo').value = 'all';
-  document.getElementById('dhDesde').value = ''; document.getElementById('dhHasta').value = '';
-  renderDashHoras();
+/** Leyenda de colores con el valor de cada grupo. */
+function leyendaTarta(titulo, grupos, fmt){
+  return '<div class="ttl">' + escapeHtml(titulo) + '</div>' + grupos.map((g,i) => `<div class="it"><i style="background:${DH_COLORES[i % DH_COLORES.length]}"></i><span class="n" title="${escapeHtml(g[0])}">${escapeHtml(g[0])}</span><span class="h">${fmt(g[1])}</span></div>`).join('');
 }
+/** Gráfico circular en SVG con el porcentaje de cada grupo. */
+function tartaSvg(grupos, fmt){
+  const total = grupos.reduce((s,g) => s + g[1], 0), R = 120, C = 130;
+  if(!(total > 0)) return '';
+  let svg = '', tx = '', ang = 0;
+  if(grupos.length === 1){
+    svg = `<circle cx="${C}" cy="${C}" r="${R}" fill="${DH_COLORES[0]}" stroke="#fff" stroke-width="2"/>`;
+    tx = `<text x="${C}" y="${C+5}" text-anchor="middle" font-size="14" fill="#1c1c1c">100%</text>`;
+  }else grupos.forEach((g,i) => {
+    const frac = g[1]/total, a1 = ang + frac*2*Math.PI, color = DH_COLORES[i % DH_COLORES.length];
+    svg += `<path d="${dhArco(C,C,R,ang,a1)}" fill="${color}" stroke="#fff" stroke-width="2"><title>${escapeHtml(g[0])}: ${fmt(g[1])}</title></path>`;
+    if(frac >= 0.05){ const am = (ang+a1)/2; tx += `<text x="${(C + R*0.62*Math.sin(am)).toFixed(1)}" y="${(C - R*0.62*Math.cos(am) + 4).toFixed(1)}" text-anchor="middle" font-size="13" fill="${color === '#2c3e50' ? '#fff' : '#1c1c1c'}">${(frac*100).toLocaleString(LANG==='ca'?'ca-ES':'es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})}%</text>`; }
+    ang = a1;
+  });
+  return `<svg width="260" height="260" viewBox="0 0 260 260" role="img">${svg}${tx}</svg>`;
+}
+
+/* ================= DASHBOARD: FACTURAS DE PROVEEDORES ================= */
+/** Identifica a un proveedor por su NIF (o por su nombre, si no tiene), porque el nombre puede variar entre facturas. */
+function provClave(f){ return f.nif || normTxt(f.proveedor).trim(); }
+/** Listado y gráficos de las facturas de proveedores con los filtros elegidos. */
+function renderDashProv(){
+  const orden = facturasProv.slice().sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)) || String(b.id).localeCompare(String(a.id)));
+  const nombres = {}; orden.forEach(f => { const k = provClave(f); if(!nombres[k]) nombres[k] = f.proveedor || k || '—'; });
+  const sel = document.getElementById('dpCliente'), cur = sel.value;
+  sel.innerHTML = '<option value="">' + t('flt.todos') + '</option>' + Object.entries(nombres).sort((a,b) => a[1].localeCompare(b[1])).map(([k,n]) => `<option value="${escapeHtml(k)}">${escapeHtml(n)}</option>`).join('');
+  sel.value = nombres[cur] ? cur : '';
+  const prov = sel.value, desde = document.getElementById('dpDesde').value, hasta = document.getElementById('dpHasta').value;
+  const list = orden.filter(f => (!prov || provClave(f) === prov) && (!desde || (f.fecha && f.fecha >= desde)) && (!hasta || (f.fecha && f.fecha <= hasta)));
+  const imp = f => ['base','iva','irpf','total'].map(k => `<td class="num">${eur(f[k])}</td>`).join('');
+  document.getElementById('dpBody').innerHTML = list.map(f => `<tr><td>${escapeHtml(f.numero)}</td><td>${formatDateEs(f.fecha)}</td><td><span class="dh-chip">${escapeHtml(f.proveedor)}</span></td>${imp(f)}</tr>`).join('');
+  const suma = {}; ['base','iva','irpf','total'].forEach(k => { suma[k] = round2(list.reduce((s,f) => s + f[k], 0)); });
+  document.getElementById('dpFoot').innerHTML = `<tr><td colspan="3">${t('dp.total').replace('{n}', list.length)}</td>${imp(suma)}</tr>`;
+  document.getElementById('dpEmpty').style.display = list.length ? 'none' : 'block';
+  ['dpTabla','dpGraficos'].forEach(id => { document.getElementById(id).style.display = list.length ? '' : 'none'; });
+  const por = {}; list.forEach(f => { const k = provClave(f); por[k] = (por[k]||0) + f.base; });
+  const grupos = agruparTop(Object.entries(por).map(([k,v]) => [nombres[k], round2(v)]).filter(g => g[1] > 0));   // un saldo negativo (abonos) no se puede dibujar
+  renderBars('dpBars', null, grupos.map(g => ({label:g[0], value:g[1], display:eur(g[1])})));
+  document.getElementById('dpPie').innerHTML = tartaSvg(grupos, eur);
+  document.getElementById('dpLeg').innerHTML = leyendaTarta(t('pv.prov'), grupos, eur);
+}
+
+/* ================= DASHBOARD: CONTROL DE HORAS ================= */
 function fmtH2(n){ return (Number(n)||0).toLocaleString(LANG==='ca'?'ca-ES':'es-ES', {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function dhArco(cx, cy, r, a0, a1){
   const p = a => [cx + r*Math.sin(a), cy - r*Math.cos(a)];
@@ -2856,8 +3108,7 @@ function renderDashHoras(){
   // agrupar por cliente (máx. 8 + "Otros")
   const por = {};
   list.forEach(h => { const k = nombreClienteHora(h) || h.idCliente || '—'; por[k] = (por[k]||0) + h.horas; });
-  let grupos = Object.entries(por).sort((a,b) => b[1]-a[1]);
-  if(grupos.length > 8){ const resto = grupos.slice(7).reduce((a,g) => a + g[1], 0); grupos = grupos.slice(0,7).concat([[t('dh.others'), resto]]); }
+  const grupos = agruparTop(Object.entries(por));
   const hay = grupos.length > 0;
   ['dhEmpty1','dhEmpty2','dhEmpty3'].forEach(id => document.getElementById(id).style.display = hay ? 'none' : 'block');
   document.getElementById('dhBarsWrap').style.display = hay ? '' : 'none';
@@ -2865,22 +3116,9 @@ function renderDashHoras(){
   const max = Math.max.apply(null, grupos.map(g => g[1]).concat([1]));
   document.getElementById('dhBars').innerHTML = grupos.map((g,i) => `<div class="dh-col" title="${escapeHtml(g[0])}: ${fmtH2(g[1])} h"><span class="v">${fmtH2(g[1])}</span><div class="b" style="height:${(g[1]/max*190).toFixed(1)}px;background:${DH_COLORES[i % DH_COLORES.length]}"></div></div>`).join('');
   document.getElementById('dhXlab').innerHTML = grupos.map(g => `<span title="${escapeHtml(g[0])}">${escapeHtml(g[0])}</span>`).join('');
-  const leg = '<div class="ttl">' + escapeHtml(t('dh.clientes')) + '</div>' + grupos.map((g,i) => `<div class="it"><i style="background:${DH_COLORES[i % DH_COLORES.length]}"></i><span class="n" title="${escapeHtml(g[0])}">${escapeHtml(g[0])}</span><span class="h">${fmtH2(g[1])} h</span></div>`).join('');
+  const leg = leyendaTarta(t('dh.clientes'), grupos, v => fmtH2(v) + ' h');
   document.getElementById('dhLeg1').innerHTML = leg; document.getElementById('dhLeg2').innerHTML = leg;
-  // tarta
-  let svg = '';
-  if(hay && total > 0){
-    const R = 120, C = 130; let ang = 0, tx = '';
-    if(grupos.length === 1){ svg = `<circle cx="${C}" cy="${C}" r="${R}" fill="${DH_COLORES[0]}" stroke="#fff" stroke-width="2"/>`; tx = `<text x="${C}" y="${C+5}" text-anchor="middle" font-size="14" fill="#1c1c1c">100%</text>`; }
-    else grupos.forEach((g,i) => {
-      const frac = g[1]/total, a1 = ang + frac*2*Math.PI;
-      svg += `<path d="${dhArco(C,C,R,ang,a1)}" fill="${DH_COLORES[i % DH_COLORES.length]}" stroke="#fff" stroke-width="2"><title>${escapeHtml(g[0])}: ${fmtH2(g[1])} h</title></path>`;
-      if(frac >= 0.05){ const am = (ang+a1)/2; tx += `<text x="${(C + R*0.62*Math.sin(am)).toFixed(1)}" y="${(C - R*0.62*Math.cos(am) + 4).toFixed(1)}" text-anchor="middle" font-size="13" fill="#1c1c1c">${(frac*100).toLocaleString(LANG==='ca'?'ca-ES':'es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})}%</text>`; }
-      ang = a1;
-    });
-    svg = `<svg width="260" height="260" viewBox="0 0 260 260" role="img">${svg}${tx}</svg>`;
-  }
-  document.getElementById('dhPie').innerHTML = svg;
+  document.getElementById('dhPie').innerHTML = tartaSvg(grupos, v => fmtH2(v) + ' h');
   document.getElementById('dhBody').innerHTML = list.map(h => `<tr><td>${formatDateEs(h.fecha)}</td><td><span class="dh-chip">${escapeHtml(nombreClienteHora(h))}</span></td><td class="num">${fmtH2(h.horas)}</td><td><span class="dh-chip">${escapeHtml(nombreProductoHora(h))}</span></td></tr>`).join('');
 }
 /* ================= IVA / IRPF ================= */

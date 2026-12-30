@@ -35,10 +35,28 @@ Las pestañas de la hoja se crean solas la primera vez. Para ver la app con dato
 
 Nombre, NIF, dirección, email, IBAN, Bizum y logotipo se editan en **Mi empresa** y se guardan en la pestaña `Empresa`. En el código no hay ninguno. Sin los datos obligatorios no se puede emitir ningún documento. Cada factura guarda una copia de los datos con los que se emitió.
 
+## Facturas de proveedores
+
+Se escriben a mano en **Facturas de proveedores > + Nueva factura** y se puede adjuntar el PDF o una foto. Si quieres que la IA rellene los datos por ti, activa tu clave de Gemini: [pasos para generarla](docs/LECTURA_CON_IA.md).
+
+## Dónde se guardan los archivos
+
+La carpeta se crea en Drive, junto a la hoja de cálculo. Los años y meses aparecen solo cuando hay algo que guardar.
+
+```
+Documentos_APP_GESTIONA_TU_NEGOCIO/
+├── Presupuestos/
+│   ├── Presupuestos_clientes/2026/12/
+│   └── Presupuestos_proveedores/
+└── Facturas/
+    ├── Facturas_clientes/2026/12/
+    └── Facturas_proveedores/2026/12/
+```
+
 ## Seguridad
 
 - **Cada uno ve solo lo suyo.** Una instalación por negocio, en su cuenta. El servidor comprueba quién entra en cada función; si se publica por error para "cualquier usuario", deniega el acceso.
-- **Sin llaves en el código.** No usa claves de API ni servicios de terceros para guardar datos.
+- **Sin llaves en el código.** Los datos no se guardan en ningún servicio de terceros. La única clave posible, la de la lectura con IA, es opcional, la pone cada usuario y se queda en las propiedades de su script.
 - **Correo solo de salida.** El permiso que pide permite enviar, no leer el buzón.
 - **El servidor manda.** Recalcula los importes y valida NIF, IBAN y email, sin fiarse de lo que llega del navegador.
 - **Librerías con huella (SRI).** El navegador las rechaza si alguien las altera.
@@ -48,7 +66,8 @@ Para dar acceso a otra persona de la misma organización de Google Workspace: pr
 ## Límites conocidos
 
 - No cumple VeriFactu.
-- El resumen de impuestos cubre el IVA repercutido y las retenciones de IRPF, no el IVA soportado.
+- Las páginas de impuestos cubren el IVA repercutido y las retenciones de IRPF. El IVA de las facturas de proveedores se ve en su listado y en el dashboard, y hay que revisar qué parte es deducible.
+- Los presupuestos de proveedores se archivan a mano en su carpeta de Drive.
 - La librería de Excel (`xlsx` 0.18.5) tiene fallos publicados que afectan al abrir archivos manipulados: importa solo archivos tuyos.
 
 ## Pruebas
@@ -57,7 +76,7 @@ Para dar acceso a otra persona de la misma organización de Google Workspace: pr
 npm test
 ```
 
-Cubren importes, numeración, rectificativas, datos congelados, validaciones y acceso denegado a terceros.
+Cubren importes, numeración, rectificativas, estados, carpetas, facturas de proveedores, datos congelados, validaciones y acceso denegado a terceros.
 
 ## Estructura
 

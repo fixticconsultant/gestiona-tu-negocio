@@ -3,8 +3,8 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const crearSimulador = require('../demo/simulador.js');
 const codigo = fs.readFileSync(path.join(__dirname, '../app/Code.gs'), 'utf8');
 
-function app(sinPreparar) {
-  const sim = crearSimulador(), n = Object.keys(sim.servicios);
+function app(sinPreparar, opciones) {
+  const sim = crearSimulador(opciones), n = Object.keys(sim.servicios);
   const fn = new Function(...n, codigo + '\nreturn function (x) { return eval(x); };')(...n.map(k => sim.servicios[k]));
   const a = { sim, f: (x, ...args) => fn(x)(...args) };
   if (!sinPreparar) a.f('getAllData');
@@ -118,4 +118,71 @@ test('lo que se escribe en la hoja está en español', () => {
   a.f('rectificarFactura', n, 'Error');
   const h = a.sim.hojas(), txt = [...Object.keys(h), ...Object.values(h).flatMap(x => x.filas.flat())].join('|');
   assert.doesNotMatch(txt, /ç|·l|Pressup|Factures|Clients|Producte|Hores|Servei|Estat|Tipus|Pendent|Emissor|Adre|Raó|Import(\||$| I)|Preu|Dte_/);
+});
+const prov = x => ({ Numero: 'A-1', Fecha: '2026-11-30', Proveedor: 'Suministros', NIF: 'b-12345674', Base: 100, IVA: 21, IRPF: 0, Total: 121, ...x });
+const PDF = { nombre: 'x.pdf', tipo: 'application/pdf', base64: 'JVBERi0=' };
+/** Rutas de los archivos guardados en Drive. */
+const archivos = a => { const r = []; (function ver(c, ruta) { c._archivos.forEach(f => r.push(ruta + '/' + f.getName())); c._subs.forEach(s => ver(s, ruta + '/' + s.getName())); })(a.sim.raiz(), ''); return r; };
+const carpetas = a => { const r = []; (function ver(c, ruta) { c._subs.forEach(s => { r.push(ruta + s.getName()); ver(s, ruta + s.getName() + '/'); }); })(a.sim.raiz(), ''); return r; };
+
+test('estado y enviada van de acuerdo', () => {
+  const a = conEmpresa(), c = cliente(a), F = factura(a, c).numero;
+  const P = a.f('guardarDocumento', { tipo: 'Presupuesto', fecha: '2026-12-28', clienteId: c, items: [{ descripcion: 'x', cantidad: 1, precio: 10, ivaPct: 21 }] }).numero;
+  const ver = n => { const d = a.f('getAllData').documentos.find(x => x.Numero === n); return [d.Estado, d.Enviada]; };
+  assert.deepEqual([ver(F), ver(P)], [['Pendiente de envío', 'No'], ['Pendiente de envío', 'No']]);
+  a.f('actualizarEnviada', F, 'Factura', 'Sí'); a.f('actualizarEnviada', P, 'Presupuesto', 'Sí');
+  assert.deepEqual([ver(F), ver(P)], [['Pendiente de cobro', 'Sí'], ['Pendiente de respuesta', 'Sí']]);
+  a.f('actualizarEstado', F, 'Factura', 'Enviado'); assert.deepEqual(ver(F), ['Enviado', 'Sí']);
+  a.f('actualizarEnviada', F, 'Factura', 'No'); assert.deepEqual(ver(F), ['Pendiente de envío', 'No']);
+  a.f('actualizarEstado', F, 'Factura', 'Cobrada'); a.f('guardarPdf', F, 'Factura', 'JVBERi0='); a.f('enviarPorEmail', F, 'Factura', '', '');
+  assert.deepEqual(ver(F), ['Cobrada', 'Sí']);
+  assert.throws(() => a.f('actualizarEstado', P, 'Presupuesto', 'Cobrada'), /no válido/);
+});
+test('los estados de una hoja anterior se actualizan', () => {
+  const a = conEmpresa(), n = factura(a, cliente(a)).numero, h = a.sim.hojas();
+  h['Facturas'].filas[1][h['Facturas'].filas[0].indexOf('Estado')] = 'Emitida';
+  const cfg = h['Configuración'].filas, c = cfg[0].indexOf('Estado factura');
+  ['Borrador', 'Emitida', 'Pendiente de cobro', 'Cobrada', 'Anulada'].forEach((v, i) => { cfg[i + 1][c] = v; });
+  assert.equal(a.f('getAllData').documentos.find(x => x.Numero === n).Estado, 'Pendiente de envío');
+  assert.deepEqual(cfg.slice(1, 6).map(f => f[c]), ['Pendiente de envío', 'Enviado', 'Pendiente de cobro', 'Cobrada', 'Anulada']);
+});
+test('los PDF se archivan por año y mes, y solo se crean los meses con documentos', () => {
+  const a = conEmpresa(), n = factura(a, cliente(a)).numero, M = 'Documentos_APP_GESTIONA_TU_NEGOCIO';
+  a.f('guardarPdf', n, 'Factura', 'JVBERi0='); a.f('guardarPdf', n, 'Factura', 'JVBERi0=');
+  assert.deepEqual(archivos(a), [`/${M}/Facturas/Facturas_clientes/2026/12/${n}.pdf`]);
+  assert.deepEqual(carpetas(a).sort(), [M, M + '/Facturas', M + '/Facturas/Facturas_clientes', M + '/Facturas/Facturas_clientes/2026', M + '/Facturas/Facturas_clientes/2026/12',
+    M + '/Facturas/Facturas_proveedores', M + '/Presupuestos', M + '/Presupuestos/Presupuestos_clientes', M + '/Presupuestos/Presupuestos_proveedores']);
+});
+test('facturas de proveedores: alta, archivo, corrección, duplicados y borrado', () => {
+  const a = app(), R = '/Documentos_APP_GESTIONA_TU_NEGOCIO/Facturas/Facturas_proveedores/2026/', id = a.f('saveFacturaProv', prov({ Archivo: PDF })).id;
+  let f = a.f('getAllData').facturasProv[0];
+  assert.deepEqual([f.ID, f.Fecha, f.NIF, f.Base, f.IVAPct, f.Total], ['FPR-0001', '2026-11-30', 'B12345674', 100, 21, 121]);
+  assert.deepEqual(archivos(a), [R + '11/2026-11-30_Suministros_A-1.pdf']);
+  assert.throws(() => a.f('saveFacturaProv', prov({ Numero: 'a -1' })), /ya está registrada/);
+  a.f('saveFacturaProv', prov({ ID: id, Fecha: '2026-12-01' }));
+  assert.deepEqual(archivos(a), [R + '12/2026-11-30_Suministros_A-1.pdf']);
+  a.f('saveFacturaProv', prov({ ID: id, Fecha: '2026-12-01', Archivo: { ...PDF, tipo: 'image/png' } }));
+  assert.deepEqual(archivos(a), [R + '12/2026-12-01_Suministros_A-1.png']);
+  [{ Numero: '' }, { Base: 'x' }, { Numero: 'A-2', Archivo: { ...PDF, tipo: 'text/html' } }].forEach(x => assert.throws(() => a.f('saveFacturaProv', prov(x))));
+  a.f('deleteFacturaProv', id);
+  assert.deepEqual([a.f('getAllData').facturasProv.length, archivos(a).length], [0, 1]);
+});
+test('la lectura con IA solo funciona con la clave del usuario y no guarda nada', () => {
+  const pedidos = []; let leido, codigo = 200;
+  const a = app(false, { fetch: (url, o) => { pedidos.push({ url, o }); return { getResponseCode: () => codigo, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(leido) }] } }] }) }; } });
+  a.f('saveEmpresa', EMP);
+  assert.equal(a.f('getAllData').lecturaIA, false);
+  assert.throws(() => a.f('leerFacturaIA', PDF), /no está activada/); assert.equal(pedidos.length, 0);
+  a.sim.props.GEMINI_API_KEY = 'clave-de-prueba';
+  assert.equal(a.f('getAllData').lecturaIA, true);
+  assert.doesNotMatch(JSON.stringify(a.f('getAllData')), /clave-de-prueba/);
+  leido = { esFactura: true, numero: ' A-7 ', fecha: '2026-12-01', proveedor: 'Suministros', nif: 'ES B12345674', base: 100, iva: 21, irpf: 0, total: 121, moneda: 'EUR' };
+  const f = a.f('leerFacturaIA', PDF);
+  assert.deepEqual([f.Numero, f.Fecha, f.NIF, f.Total, f.Avisos.length], ['A-7', '2026-12-01', 'B12345674', 121, 0]);
+  assert.equal(pedidos[0].o.headers['x-goog-api-key'], 'clave-de-prueba'); assert.doesNotMatch(pedidos[0].url, /clave/);
+  leido = { ...leido, nif: '12345678Z', fecha: '01/12/2026', total: 130 };
+  assert.deepEqual([...a.f('leerFacturaIA', PDF).Avisos], ['fecha', 'nif', 'importes']);
+  leido = { esFactura: false }; assert.throws(() => a.f('leerFacturaIA', PDF), /no parece una factura/);
+  codigo = 429; assert.throws(() => a.f('leerFacturaIA', PDF), /cupo/);
+  assert.equal(a.f('getAllData').facturasProv.length, 0);
 });

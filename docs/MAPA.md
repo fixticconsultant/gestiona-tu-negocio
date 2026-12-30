@@ -30,10 +30,11 @@ En las conversaciones de la Fase 2 salieron tres problemas, y cada uno tiene su 
 | **Página "Mi empresa"** | La misma app sirve para cualquiera sin tocar el código |
 | **PDF hecho en el navegador** (jsPDF) | Sale al momento y no pasa por ningún servicio externo |
 | **Facturas congeladas y rectificativas** | Una factura emitida no se cambia: se corrige con otra |
+| **Lectura de facturas con IA, opcional** | Quien quiera ahorrarse teclear pone su propia clave; sin ella, todo funciona a mano |
 | **Demo con simulador** | Se puede probar sin dar permisos de Google y sin ver datos de nadie |
 
 ## Lo que falta
 
 - **VeriFactu.** La app no lo cumple. A autónomos y sociedades les obliga desde el 6 de octubre de 2028 (RDL 43/2026), pero a quien distribuye software ya le afecta desde el 29 de julio de 2025. Hay que resolverlo antes de venderla.
-- **Facturas de proveedores** e IVA soportado.
+- **Resumen del IVA soportado** por trimestre. Las facturas de proveedores ya se registran.
 - **Instalación en menos pasos.** Hoy se hace a mano, acompañando al usuario.

@@ -7,7 +7,7 @@
  */
 function crearSimulador(opciones) {
   opciones = opciones || {};
-  var hojas = {}, orden = [], props = {}, carpetas = {}, nId = 0, correos = [];
+  var hojas = {}, orden = [], props = {}, carpetas = {}, ficheros = {}, nId = 0, correos = [];
 
   /* ---------- guardar y recuperar (las fechas se marcan con {$d}) ---------- */
   function volcar() {
@@ -18,7 +18,7 @@ function crearSimulador(opciones) {
   }
   function cargar(txt) {
     var o = JSON.parse(txt);
-    orden = o.orden; props = o.props || {}; delete props.CARPETA_PDF_ID; hojas = {};
+    orden = o.orden; props = o.props || {}; delete props.CARPETA_DOCS_ID; hojas = {};
     orden.forEach(function (n, i) {
       var h = o.hojas[i];
       h.filas = h.filas.map(function (f) { return f.map(function (v) { return v && v.$d ? new Date(v.$d) : v; }); });
@@ -106,16 +106,19 @@ function crearSimulador(opciones) {
 
   /* ---------- Drive ---------- */
   function iterador(a) { var i = 0; return { hasNext: function () { return i < a.length; }, next: function () { return a[i++]; } }; }
+  var raiz = null;
   function carpeta(nombre) {
     var id = 'c' + (++nId), subs = [], archivos = [];
     return carpetas[id] = {
-      getId: function () { return id; }, getName: function () { return nombre; }, isTrashed: function () { return false; },
+      getId: function () { return id; }, getName: function () { return nombre; }, isTrashed: function () { return false; }, _subs: subs, _archivos: archivos,
       getFoldersByName: function (n) { return iterador(subs.filter(function (s) { return s.getName() === n; })); },
       createFolder: function (n) { var s = carpeta(n); subs.push(s); return s; },
       getFilesByName: function (n) { return iterador(archivos.filter(function (a) { return a.getName() === n; })); },
       createFile: function (b) {
-        var a = { getName: function () { return b.nombre; }, getUrl: function () { return opciones.demo ? '' : 'https://drive.google.com/' + b.nombre; }, getId: function () { return b.nombre; },
-          getAs: function () { return b; }, setTrashed: function () { archivos.splice(archivos.indexOf(a), 1); } };
+        var fid = 'f' + (++nId), sitio = archivos;
+        var a = ficheros[fid] = { getName: function () { return b.nombre; }, getUrl: function () { return opciones.demo ? '' : 'https://drive.google.com/' + b.nombre; }, getId: function () { return fid; }, getBlob: function () { return b; },
+          moveTo: function (c) { sitio.splice(sitio.indexOf(a), 1); sitio = c._archivos; sitio.push(a); },
+          getAs: function () { return b; }, isTrashed: function () { return false; }, setTrashed: function () { sitio.splice(sitio.indexOf(a), 1); } };
         archivos.push(a); return a;
       }
     };
@@ -124,11 +127,12 @@ function crearSimulador(opciones) {
   var usuario = { activo: 'propietario@example.com', efectivo: 'propietario@example.com' };
 
   return {
-    volcar: volcar, cargar: cargar, correos: correos, usuario: usuario, hojas: function () { return hojas; }, props: props,
+    volcar: volcar, cargar: cargar, correos: correos, usuario: usuario, hojas: function () { return hojas; }, props: props, raiz: function () { return raiz; },
     servicios: {
       SpreadsheetApp: {
         getActiveSpreadsheet: function () {
           return {
+            getId: function () { return 'hoja'; },
             getSheetByName: function (n) { return hojas[n] ? hoja(n) : null; },
             toast: function () {},
             getSheets: function () { return orden.map(hoja); },
@@ -147,11 +151,13 @@ function crearSimulador(opciones) {
         formatDate: function (d) { return d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate()); },
         base64Decode: function (b) { return b; }, newBlob: function (d, tipo, nombre) { return { datos: d, tipo: tipo, nombre: nombre }; }
       },
-      DriveApp: { createFolder: carpeta, getFolderById: function (id) { if (!carpetas[id]) throw new Error('No existe'); return carpetas[id]; } },
+      DriveApp: { getFileById: function (id) { if (ficheros[id]) return ficheros[id]; if (id !== 'hoja') throw new Error('No existe'); return { getParents: function () { return iterador([raiz = raiz || carpeta('Mi carpeta')]); } }; },
+        getRootFolder: function () { return raiz = raiz || carpeta('Mi carpeta'); }, getFolderById: function (id) { if (!carpetas[id]) throw new Error('No existe'); return carpetas[id]; } },
       MailApp: { sendEmail: function (para, asunto, cuerpo, opc) {
         if (opciones.demo) throw new Error('la demo no envía correos. En tu instalación saldría desde tu cuenta de Google.');
         correos.push({ para: para, asunto: asunto, cuerpo: cuerpo, opc: opc });
       } },
+      UrlFetchApp: { fetch: function (url, o) { return opciones.fetch(url, o); } },
       HtmlService: {
         createHtmlOutput: function (h) { var o = { html: h, setTitle: function () { return o; } }; return o; },
         createHtmlOutputFromFile: function (f) { var o = { archivo: f, setTitle: function () { return o; }, addMetaTag: function () { return o; } }; return o; }
