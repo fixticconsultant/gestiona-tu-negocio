@@ -2,9 +2,30 @@
 
 Presupuestos y facturas en PDF, clientes, leads, horas y el IVA e IRPF de cada trimestre, para autónomos de servicios e instalaciones. Los datos viven en la cuenta de Google de cada usuario, no en un servidor nuestro.
 
-El porqué de cada decisión está en [docs/MAPA.md](docs/MAPA.md).
+![Pantalla de inicio](docs/inicio.png)
+
+| Qué | Dónde |
+|---|---|
+| Demo para probarla, con datos inventados | [fixticconsultant.github.io/gestiona-tu-negocio](https://fixticconsultant.github.io/gestiona-tu-negocio/) |
+| Vídeo de demostración (5 minutos) | [Verlo en el navegador](https://fixticconsultant.github.io/gestiona-tu-negocio/video-demo.mp4) o [descargarlo](docs/video-demo.mp4) |
+| Mapa del proyecto: el valor, el camino y las piezas | [docs/MAPA.md](docs/MAPA.md) |
+| Manual de usuario | [PDF](docs/manuales/Manual_usuario_Gestiona_tu_negocio.pdf) · [Word](docs/manuales/Manual_usuario_Gestiona_tu_negocio.docx) |
+| Manual técnico | [PDF](docs/manuales/Manual_tecnico_Gestiona_tu_negocio.pdf) · [Word](docs/manuales/Manual_tecnico_Gestiona_tu_negocio.docx) |
+| Leer facturas con IA (opcional) | [docs/LECTURA_CON_IA.md](docs/LECTURA_CON_IA.md) |
+
+## Qué hace
+
+- **Presupuestos y facturas** con número correlativo, PDF, envío por correo y rectificativas. Un presupuesto pasa a factura con un botón.
+- **Históricos separados** de presupuestos y de facturas, con estado, control de envío, filtros y exportación a Excel.
+- **Clientes, leads y productos**, con importación desde Excel. **Control de horas** por cliente.
+- **Facturas de proveedores** con su archivo guardado en Drive.
+- **IVA repercutido, IVA soportado e IRPF** por trimestre, cada uno en su sección.
+- **Dashboard** de facturación, cobros pendientes, gastos por proveedor y horas.
+- Pantallas en castellano y catalán. La hoja de cálculo, solo en castellano.
 
 ## Probarla sin instalar nada
+
+Abre la [demo](https://fixticconsultant.github.io/gestiona-tu-negocio/). Para ejecutarla en tu ordenador:
 
 ```bash
 npm install
@@ -23,11 +44,13 @@ La demo ejecuta el mismo `Code.gs` que se instala al cliente, sobre un simulador
 5. **Implementar > Nueva implementación > Aplicación web**. Ejecutar como: **yo**. Acceso: **solo yo**. Autoriza los permisos.
 6. Abre la URL que te da Google y rellena **Mi empresa**.
 
+El [manual técnico](docs/manuales/Manual_tecnico_Gestiona_tu_negocio.pdf) lo explica paso a paso, con los permisos, las pestañas y las funciones.
+
 Las pestañas de la hoja se crean solas la primera vez. Para ver la app con datos de ejemplo, recarga la hoja y usa el menú **Gestiona tu negocio > Cargar datos de ejemplo**. Solo funciona en una hoja vacía: hazlo en una copia aparte de la que usarás de verdad.
 
 ## Actualizarla
 
-1. En Apps Script, sustituye todo el contenido de `Código.gs` y de `Index` por el de los archivos nuevos, los dos a la vez, y guarda.
+1. En Apps Script, sustituye todo el contenido de `Código.gs` y de `Index` por el de los archivos nuevos, los dos a la vez. Si `appsscript.json` ha cambiado, sustitúyelo también. Guarda.
 2. **Implementar > Gestionar implementaciones > Editar (lápiz) > Versión: Nueva versión > Implementar**. La URL no cambia.
 3. Recarga la hoja de cálculo.
 
@@ -86,4 +109,4 @@ Cubren importes, numeración, rectificativas, estados, carpetas, facturas de pro
 | `demo/` | Simulador de Google para la demo y las pruebas |
 | `scripts/` | Construcción de la demo |
 | `tests/` | Pruebas del servidor |
-| `docs/` | Mapa del proyecto |
+| `docs/` | Mapa del proyecto, manuales, vídeo y guía de lectura con IA |

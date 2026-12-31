@@ -4,3 +4,4 @@ publico/
 .env
 *.xlsx
 *.pdf
+!docs/manuales/*.pdf
