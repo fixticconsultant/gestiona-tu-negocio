@@ -66,7 +66,7 @@ Para dar acceso a otra persona de la misma organización de Google Workspace: pr
 ## Límites conocidos
 
 - No cumple VeriFactu.
-- Las páginas de impuestos cubren el IVA repercutido y las retenciones de IRPF. El IVA de las facturas de proveedores se ve en su listado y en el dashboard, y hay que revisar qué parte es deducible.
+- La sección IVA repercutido sale de tus facturas emitidas y la de IVA soportado, de las facturas de proveedores que registres. La app suma todo el IVA soportado: qué parte es deducible lo tienes que revisar tú o tu gestor.
 - Los presupuestos de proveedores se archivan a mano en su carpeta de Drive.
 - La librería de Excel (`xlsx` 0.18.5) tiene fallos publicados que afectan al abrir archivos manipulados: importa solo archivos tuyos.
 

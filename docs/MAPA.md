@@ -18,7 +18,7 @@ En las conversaciones de la Fase 2 salieron tres problemas, y cada uno tiene su 
 2. **Trae sus clientes** desde Excel o los crea sobre la marcha.
 3. **Hace un presupuesto** a un cliente o a un contacto nuevo y lo envía en PDF.
 4. **Lo convierte en factura** con un botón, sin volver a teclear.
-5. **Controla el cobro** y, al acabar el trimestre, exporta IVA e IRPF para su gestor.
+5. **Controla el cobro** y, al acabar el trimestre, exporta el IVA repercutido, el IVA soportado y el IRPF para su gestor.
 
 ## Las piezas y por qué
 
@@ -36,5 +36,4 @@ En las conversaciones de la Fase 2 salieron tres problemas, y cada uno tiene su 
 ## Lo que falta
 
 - **VeriFactu.** La app no lo cumple. A autónomos y sociedades les obliga desde el 6 de octubre de 2028 (RDL 43/2026), pero a quien distribuye software ya le afecta desde el 29 de julio de 2025. Hay que resolverlo antes de venderla.
-- **Resumen del IVA soportado** por trimestre. Las facturas de proveedores ya se registran.
 - **Instalación en menos pasos.** Hoy se hace a mano, acompañando al usuario.

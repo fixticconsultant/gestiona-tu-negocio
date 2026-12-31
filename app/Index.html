@@ -19,7 +19,7 @@
   *{box-sizing:border-box;}
   body{margin:0;font-family:Helvetica,Arial,"Liberation Sans",sans-serif;background:var(--ivory);color:#1c1c1c;padding:28px 16px 60px;}
   .wrap{max-width:1680px;margin:0 auto;}
-  #clientesTable th,#clientesTable td,#productosTable th,#productosTable td,#historialTable th,#historialTable td,#page-iva table th,#page-iva table td,#page-irpf table th,#page-irpf table td,#provTable th,#provTable td{white-space:nowrap;}
+  #clientesTable th,#clientesTable td,#productosTable th,#productosTable td,#historialTable th,#historialTable td,#page-iva table th,#page-iva table td,#page-ivas table th,#page-ivas table td,#page-irpf table th,#page-irpf table td,#provTable th,#provTable td{white-space:nowrap;}
   .grid2>.card{min-width:0;}
   #historialTable td select{width:auto;padding:8px 26px 8px 8px;}
   #historialTable th:nth-child(6),#historialTable th:nth-child(7){width:1%;}
@@ -327,7 +327,8 @@
       <button class="home-btn" type="button" onclick="showPage('clientes')"><span class="ic">📇</span><span data-i18n="home.clientes">Gestión de clientes</span></button>
       <button class="home-btn" type="button" onclick="showPage('productos')"><span class="ic">🧰</span><span data-i18n="home.productos">Gestión de productos y servicios</span></button>
       <button class="home-btn" type="button" onclick="showPage('proveedores')"><span class="ic">📥</span><span data-i18n="home.prov">Facturas de proveedores</span></button>
-      <button class="home-btn" type="button" onclick="showPage('iva')"><span class="ic">🧾</span><span data-i18n="home.iva">IVA</span></button>
+      <button class="home-btn" type="button" onclick="showPage('iva')"><span class="ic">🧾</span><span data-i18n="home.iva">IVA repercutido</span></button>
+      <button class="home-btn" type="button" onclick="showPage('ivas')"><span class="ic">🛒</span><span data-i18n="home.ivas">IVA soportado</span></button>
       <button class="home-btn" type="button" onclick="showPage('irpf')"><span class="ic">📑</span><span data-i18n="home.irpf">IRPF</span></button>
       <button class="home-btn" type="button" onclick="showPage('dashboard')"><span class="ic">📊</span><span data-i18n="home.dashboard">Dashboard</span></button>
       <button class="home-btn emp" type="button" onclick="showPage('empresa')"><span class="ic">🏢</span><span data-i18n="home.empresa">Mi empresa</span></button>
@@ -606,9 +607,9 @@
     </div>
   </section>
 
-  <!-- ==================== PÁGINA: IVA ==================== -->
+  <!-- ==================== PÁGINA: IVA REPERCUTIDO ==================== -->
   <section class="page" id="page-iva">
-    <div class="pagebar"><button class="back" type="button" onclick="goHome()">← <span data-i18n="nav.home">Inicio</span></button><h1>IVA</h1></div>
+    <div class="pagebar"><button class="back" type="button" onclick="goHome()">← <span data-i18n="nav.home">Inicio</span></button><h1 data-i18n="home.iva">IVA repercutido</h1></div>
     <div class="card">
       <h2 data-i18n="iva.title">Histórico de IVA repercutido</h2>
       <div class="filters">
@@ -645,6 +646,49 @@
       <div id="ivaEmpty" class="empty-note" style="display:none;" data-i18n="iva.empty"></div>
       <div class="totals" style="max-width:100%;margin-top:14px;">
         <div class="row total"><span data-i18n="iva.total">Total IVA (filtro actual)</span><span id="ivaTotalFiltro">0,00 €</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PÁGINA: IVA SOPORTADO ==================== -->
+  <section class="page" id="page-ivas">
+    <div class="pagebar"><button class="back" type="button" onclick="goHome()">← <span data-i18n="nav.home">Inicio</span></button><h1 data-i18n="home.ivas">IVA soportado</h1></div>
+    <div class="card">
+      <h2 data-i18n="ivas.title">Histórico de IVA soportado</h2>
+      <div class="filters">
+        <div class="field">
+          <label style="margin-top:0;" data-i18n="flt.anio">Año</label>
+          <select id="ivasFiltroAnio" onchange="renderIVASoportado()"></select>
+        </div>
+        <div class="field">
+          <label style="margin-top:0;" data-i18n="flt.tri">Trimestre</label>
+          <select id="ivasFiltroTrimestre" onchange="renderIVASoportado()">
+            <option value="" data-i18n="flt.todos">Todos</option>
+            <option value="1" data-i18n="tri.1"></option><option value="2" data-i18n="tri.2"></option>
+            <option value="3" data-i18n="tri.3"></option><option value="4" data-i18n="tri.4"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label style="margin-top:0;" data-i18n="flt.orden">Ordenar por</label>
+          <select id="ivasFiltroOrden" onchange="renderIVASoportado()">
+            <option value="fecha_desc" data-i18n="ord.fecha_desc"></option>
+            <option value="fecha_asc" data-i18n="ord.fecha_asc"></option>
+            <option value="trimestre_asc" data-i18n="ord.tri_asc"></option>
+            <option value="trimestre_desc" data-i18n="ord.tri_desc"></option>
+            <option value="importe_desc" data-i18n="ord.imp_desc"></option>
+            <option value="importe_asc" data-i18n="ord.imp_asc"></option>
+          </select>
+        </div>
+        <div class="field" style="align-self:flex-end;min-width:0;"><button class="mini-btn ghost" type="button" onclick="limpiarFiltrosImpuesto('ivas')" data-i18n="dash.clear">Quitar filtros</button></div>
+        <div class="field hist-export"><button class="mini-btn" type="button" onclick="exportarImpuestoExcel('ivas')" data-i18n="hist.export">📊 Exportar a Excel</button></div>
+      </div>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th data-i18n="th.factura">Factura</th><th data-i18n="pv.prov">Proveedor</th><th data-i18n="th.fecha">Fecha</th><th data-i18n="flt.anio">Año</th><th data-i18n="flt.tri">Trimestre</th><th>% IVA</th><th style="text-align:right;" data-i18n="th.iva.imp">Importe IVA</th></tr></thead>
+        <tbody id="ivasBody"></tbody>
+      </table></div>
+      <div id="ivasEmpty" class="empty-note" style="display:none;" data-i18n="ivas.empty"></div>
+      <div class="totals" style="max-width:100%;margin-top:14px;">
+        <div class="row total"><span data-i18n="ivas.total">Total IVA soportado (filtro actual)</span><span id="ivasTotalFiltro">0,00 €</span></div>
       </div>
     </div>
   </section>
@@ -1087,7 +1131,7 @@ es: {
   'loading':'Cargando datos del Sheet…','err.connect':'No se pudo conectar con el Sheet: ',
   'home.title':'Menos papeleo, más tiempo para tu negocio.','home.desc':'Presupuestos y facturas en PDF en un clic, con clientes y servicios siempre a mano. Y el IVA y el IRPF de cada trimestre, ordenados y a la vista.',
   'home.nuevo':'Nuevo documento','home.histfac':'Histórico de facturas','home.histpres':'Histórico de presupuestos','home.clientes':'Gestión de clientes',
-  'home.productos':'Gestión de productos y servicios','home.iva':'IVA','home.irpf':'IRPF','nav.home':'Inicio',
+  'home.productos':'Gestión de productos y servicios','home.iva':'IVA repercutido','home.ivas':'IVA soportado','home.irpf':'IRPF','nav.home':'Inicio',
   'doc.presupuesto':'Presupuesto','doc.factura':'Factura','doc.fecha':'Fecha de emisión',
   'doc.ref':'Presupuesto de referencia (opcional)',
   'doc.meta.Presupuesto':'Datos del presupuesto','doc.meta.Factura':'Datos de la factura',
@@ -1116,7 +1160,8 @@ es: {
   'ord.total_desc':'Importe (mayor primero)','ord.total_asc':'Importe (menor primero)',
   'ord.tri_asc':'Trimestre (ascendente)','ord.tri_desc':'Trimestre (descendente)','ord.imp_desc':'Importe (mayor primero)','ord.imp_asc':'Importe (menor primero)',
   'tri.1':'T1 (Ene-Mar)','tri.2':'T2 (Abr-Jun)','tri.3':'T3 (Jul-Sep)','tri.4':'T4 (Oct-Dic)',
-  'iva.title':'Histórico de IVA repercutido','iva.empty':'Todavía no hay facturas con IVA registrado.','iva.total':'Total IVA (filtro actual)',
+  'ivas.title':'Histórico de IVA soportado','ivas.empty':'Todavía no hay facturas de proveedores registradas.','ivas.total':'Total IVA soportado (filtro actual)',
+'iva.title':'Histórico de IVA repercutido','iva.empty':'Todavía no hay facturas con IVA registrado.','iva.total':'Total IVA (filtro actual)',
   'irpf.title':'Histórico de retenciones IRPF','irpf.empty':'Todavía no hay facturas con retención IRPF registrada.','irpf.total':'Total IRPF (filtro actual)',
   'cli.empty':'Todavía no has guardado ningún cliente.',
   'sel.clients':'Clientes','sel.leads':'Leads','em.lead.conv':'Este presupuesto es de un lead («{c}»). Para emitir la factura se convertirá en cliente. ¿Continuar?','em.lead.dup':'Ya existe el cliente «{c}» ({id}) con el mismo NIF que el lead. ¿Usar ese cliente para la factura?','em.lead.err':'No se pudo convertir el lead en cliente: ',
@@ -1189,7 +1234,7 @@ ca: {
   'loading':'Carregant dades del Sheet…','err.connect':'No s\'ha pogut connectar amb el Sheet: ',
   'home.title':'Menys paperassa, més temps pel teu negoci.','home.desc':'Pressupostos i factures en PDF en un clic, amb clients i serveis sempre a mà. I l\'IVA i l\'IRPF de cada trimestre, ordenats i a la vista.',
   'home.nuevo':'Nou document','home.histfac':'Històric de factures','home.histpres':'Històric de pressupostos','home.clientes':'Gestió de clients',
-  'home.productos':'Gestió de productes i serveis','home.iva':'IVA','home.irpf':'IRPF','nav.home':'Inici',
+  'home.productos':'Gestió de productes i serveis','home.iva':'IVA repercutit','home.ivas':'IVA suportat','home.irpf':'IRPF','nav.home':'Inici',
   'doc.presupuesto':'Pressupost','doc.factura':'Factura','doc.fecha':'Data d\'emissió',
   'doc.ref':'Pressupost de referència (opcional)',
   'doc.meta.Presupuesto':'Dades del pressupost','doc.meta.Factura':'Dades de la factura',
@@ -1218,7 +1263,8 @@ ca: {
   'ord.total_desc':'Import (major primer)','ord.total_asc':'Import (menor primer)',
   'ord.tri_asc':'Trimestre (ascendent)','ord.tri_desc':'Trimestre (descendent)','ord.imp_desc':'Import (major primer)','ord.imp_asc':'Import (menor primer)',
   'tri.1':'T1 (Gen-Mar)','tri.2':'T2 (Abr-Jun)','tri.3':'T3 (Jul-Set)','tri.4':'T4 (Oct-Des)',
-  'iva.title':'Històric d\'IVA repercutit','iva.empty':'Encara no hi ha factures amb IVA registrat.','iva.total':'Total IVA (filtre actual)',
+  'ivas.title':'Històric d\'IVA suportat','ivas.empty':'Encara no hi ha factures de proveïdors registrades.','ivas.total':'Total IVA suportat (filtre actual)',
+'iva.title':'Històric d\'IVA repercutit','iva.empty':'Encara no hi ha factures amb IVA registrat.','iva.total':'Total IVA (filtre actual)',
   'irpf.title':'Històric de retencions IRPF','irpf.empty':'Encara no hi ha factures amb retenció IRPF registrada.','irpf.total':'Total IRPF (filtre actual)',
   'cli.empty':'Encara no has desat cap client.',
   'sel.clients':'Clients','sel.leads':'Leads','em.lead.conv':'Aquest pressupost és d\'un lead («{c}»). Per emetre la factura es convertirà en client. Continuar?','em.lead.dup':'Ja existeix el client «{c}» ({id}) amb el mateix NIF que el lead. Utilitzar aquest client per a la factura?','em.lead.err':'No s\'ha pogut convertir el lead en client: ',
@@ -1276,7 +1322,7 @@ function applyLang(){
   setDocType(docType, true);
   renderClientSelect(); renderProductSelect(); renderItems();
   renderClientsTable(); renderLeadsTable(); renderProductsTable(); renderHorasTable(); renderHoraFormTexts();
-  renderHistorial(); renderDashboard(); renderIVA(); renderIRPF(); renderProvTable(); renderTotalsAndAmounts();
+  renderHistorial(); renderDashboard(); renderIVA(); renderIVASoportado(); renderIRPF(); renderProvTable(); renderTotalsAndAmounts();
   renderClienteFormTexts(); renderProductoFormTexts();
 }
 function setLang(l){
@@ -1369,7 +1415,7 @@ function applyData(data){
   facturasProv = (data.facturasProv||[]).map(f => ({id:f.ID, numero:f.Numero||'', fecha:f.Fecha||'', proveedor:f.Proveedor||'', nif:f.NIF||'', base:Number(f.Base)||0, ivaPct:Number(f.IVAPct)||0,
     iva:Number(f.IVA)||0, irpf:Number(f.IRPF)||0, total:Number(f.Total)||0, url:/^https:\/\//.test(f.Url||'') ? f.Url : ''}));
   renderClientSelect(); renderProductSelect(); renderClientsTable(); renderLeadsTable(); renderProductsTable(); renderHorasTable(); renderPresupuestoList();
-  renderHistorial(); renderDashboard(); renderIVA(); renderIRPF(); renderProvTable(); renderTotalsAndAmounts();
+  renderHistorial(); renderDashboard(); renderIVA(); renderIVASoportado(); renderIRPF(); renderProvTable(); renderTotalsAndAmounts();
 }
 async function refreshAfterWrite(){
   const data = await runServer('getAllData');
@@ -1618,7 +1664,7 @@ async function guardarEmpresa(){
   }finally{ btn.disabled = false; btn.textContent = t('emp.save'); }
 }
 /* ================= navegación entre páginas ================= */
-const PAGES = ['home','empresa','nuevo','histfac','histpres','clientes','leads','productos','horas','proveedores','iva','irpf','dashboard'];
+const PAGES = ['home','empresa','nuevo','histfac','histpres','clientes','leads','productos','horas','proveedores','iva','ivas','irpf','dashboard'];
 function showPage(name){
   if(PAGES.indexOf(name) < 0) name = 'home';
   const esHist = name === 'histfac' || name === 'histpres';
@@ -1628,6 +1674,7 @@ function showPage(name){
   if(name === 'proveedores') renderProvTable();
   if(name === 'dashboard') renderDashboard();
   if(name === 'iva') renderIVA();
+  if(name === 'ivas') renderIVASoportado();
   if(name === 'irpf') renderIRPF();
   try{ window.scrollTo(0, 0); }catch(e){}
 }
@@ -3159,8 +3206,8 @@ function renderImpuesto(prefix, hist){
     total += x.importe||0;
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>${escapeHtml(x.idFactura)}</td><td>${formatDateEs(x.fecha)}</td><td>${(x.fecha||'').slice(0,4)}</td>
-      <td>T${x.trimestre}</td><td>${x.pct}%</td><td class="amount-cell">${eur(x.importe)}</td>`;
+      <td>${escapeHtml(x.idFactura)}</td>${prefix === 'ivas' ? '<td>' + escapeHtml(x.proveedor) + '</td>' : ''}<td>${formatDateEs(x.fecha)}</td><td>${(x.fecha||'').slice(0,4)}</td>
+      <td>${x.trimestre ? 'T' + x.trimestre : ''}</td><td>${x.pct}%</td><td class="amount-cell">${eur(x.importe)}</td>`;
     body.appendChild(tr);
   });
   document.getElementById(prefix+'TotalFiltro').textContent = eur(total);
@@ -3169,18 +3216,25 @@ function limpiarFiltrosImpuesto(prefix){
   document.getElementById(prefix+'FiltroAnio').value = '';
   document.getElementById(prefix+'FiltroTrimestre').value = '';
   document.getElementById(prefix+'FiltroOrden').value = 'fecha_desc';
-  if(prefix === 'iva') renderIVA(); else renderIRPF();
+  if(prefix === 'iva') renderIVA(); else if(prefix === 'ivas') renderIVASoportado(); else renderIRPF();
 }
 /* Exporta exactamente lo que se ve en pantalla (filtros y orden aplicados) */
 function exportarImpuestoExcel(prefix){
-  const esIva = prefix === 'iva';
-  const list = getImpuestoLista(prefix, esIva ? ivaHistorico : irpfHistorico);
+  const esIrpf = prefix === 'irpf', esSop = prefix === 'ivas';
+  const list = getImpuestoLista(prefix, esIrpf ? irpfHistorico : (esSop ? ivaSoportado() : ivaHistorico));
   if(!list.length){ alert(t('imp.exportempty')); return; }
-  const head = [t('th.factura'), t('th.fecha'), t('flt.anio'), t('flt.tri'), esIva ? '% IVA' : '% IRPF', t(esIva ? 'th.iva.imp' : 'th.irpf.imp')];
-  const rows = list.map(x => [x.idFactura, formatDateEs(x.fecha), Number((x.fecha||'').slice(0,4)) || '', 'T' + x.trimestre, x.pct, x.importe]);
+  const head = [t('th.factura')].concat(esSop ? [t('pv.prov')] : [], [t('th.fecha'), t('flt.anio'), t('flt.tri'), esIrpf ? '% IRPF' : '% IVA', t(esIrpf ? 'th.irpf.imp' : 'th.iva.imp')]);
+  const rows = list.map(x => [x.idFactura].concat(esSop ? [x.proveedor] : [], [formatDateEs(x.fecha), Number((x.fecha||'').slice(0,4)) || '', x.trimestre ? 'T' + x.trimestre : '', x.pct, x.importe]));
   const filtrando = !!(document.getElementById(prefix+'FiltroAnio').value || document.getElementById(prefix+'FiltroTrimestre').value);
-  descargarAoa([head].concat(rows), '' + (esIva ? 'IVA' : 'IRPF') + (filtrando ? '_filtro' : '') + '_' + todayISO(0), esIva ? 'IVA' : 'IRPF', [16,12,8,12,9,14]);
+  const nombre = esIrpf ? 'IRPF' : t(esSop ? 'home.ivas' : 'home.iva');
+  descargarAoa([head].concat(rows), nombre.replace(/ /g, '_') + (filtrando ? '_filtro' : '') + '_' + todayISO(0), nombre, esSop ? [16,30,12,8,12,9,14] : [16,12,8,12,9,14]);
 }
+/* IVA soportado: sale de las facturas de proveedores, no se guarda aparte */
+function ivaSoportado(){
+  return facturasProv.map(f => ({idFactura:f.numero, proveedor:f.proveedor, fecha:f.fecha,
+    trimestre: f.fecha ? Math.ceil(Number(f.fecha.slice(5,7)) / 3) : '', pct:f.ivaPct, importe:f.iva}));
+}
+function renderIVASoportado(){ renderImpuesto('ivas', ivaSoportado()); }
 function renderIVA(){ renderImpuesto('iva', ivaHistorico); }
 function renderIRPF(){ renderImpuesto('irpf', irpfHistorico); }
 /* ================= generación de PDF (siempre desde el documento GUARDADO) ================= */
